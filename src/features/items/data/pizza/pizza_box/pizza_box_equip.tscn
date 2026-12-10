@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://dib21si3rbiff" path="res://src/features/items/data/pizza/pizza/pizza_base.glb" id="5_v3kyv"]
 [ext_resource type="PackedScene" uid="uid://c5wlmdki685ux" path="res://src/features/items/data/pizza/pizza_box/pizza_box_lid.glb" id="5_xoa5k"]
 [ext_resource type="PackedScene" uid="uid://tsru8qetar5n" path="res://src/features/items/data/pizza/pizza/pizza_ingredients.glb" id="6_b4dgv"]
+[ext_resource type="PackedScene" uid="uid://cpcs3tqbenm3u" path="res://src/features/missions/props/note.tscn" id="8_huoaq"]
 
 [node name="PizzaBoxEquip" type="Node3D" unique_id=1920707759]
 script = ExtResource("1_b4dgv")
@@ -33,9 +34,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0033772774, 0)
 transform = Transform3D(1, 0, 0, 0, 0.55075127, 0.83466965, 0, -0.8346696, 0.55075115, 0, 0.35533437, -0.2130962)
 visible = false
 
-[node name="NoteLabel" type="Label3D" parent="RightHandAnchor" unique_id=274705781]
+[node name="Note" parent="RightHandAnchor" unique_id=1037481044 instance=ExtResource("8_huoaq")]
 unique_name_in_owner = true
-transform = Transform3D(0.8405904, 0.5416713, 2.3677202e-08, 0, -4.371139e-08, 1, 0.5416713, -0.8405904, -3.6743376e-08, 0, 0.124625206, -0.09950644)
-pixel_size = 0.0035
-no_depth_test = true
-text = "Note"
+transform = Transform3D(0.19951601, 0.32579735, -0.9241479, 0.4826324, 0.78810865, 0.38203472, 0.85279495, -0.52224576, -7.46094e-08, 0, 0.18120867, 0)
+visible = false

@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://dib21si3rbiff" path="res://src/features/items/data/pizza/pizza/pizza_base.glb" id="5_ftrqp"]
 [ext_resource type="PackedScene" uid="uid://c5wlmdki685ux" path="res://src/features/items/data/pizza/pizza_box/pizza_box_lid.glb" id="5_paawa"]
 [ext_resource type="PackedScene" uid="uid://tsru8qetar5n" path="res://src/features/items/data/pizza/pizza/pizza_ingredients.glb" id="6_ftrqp"]
+[ext_resource type="PackedScene" uid="uid://cpcs3tqbenm3u" path="res://src/features/missions/props/note.tscn" id="7_note"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_rggux"]
 size = Vector3(0.80148435, 0.11619336, 0.80085695)
@@ -54,11 +55,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008839181, 0)
 [node name="pizza_box_lid" parent="." unique_id=1941230624 instance=ExtResource("5_paawa")]
 visible = false
 
-[node name="NoteLabel" type="Label3D" parent="."]
+[node name="Note" parent="." instance=ExtResource("7_note")]
 unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.29, 0.052, 0.29)
 visible = false
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
-billboard = 1
-no_depth_test = true
-text = "Note"
-font_size = 32

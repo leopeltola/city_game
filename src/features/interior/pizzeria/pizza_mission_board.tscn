@@ -3,15 +3,47 @@
 [ext_resource type="Script" path="res://src/features/interior/pizzeria/pizza_mission_board.gd" id="1_board"]
 [ext_resource type="PackedScene" uid="uid://jy8p3mhkwvey" path="res://src/features/interior/bank/notice_board.glb" id="2_board"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_board"]
-size = Vector3(1.4, 1.4, 0.6)
-
-[node name="PizzaMissionBoard" type="Area3D"]
+[node name="PizzaMissionBoard" type="Node3D"]
 script = ExtResource("1_board")
-prompt = "Assign Delivery"
 
 [node name="notice_board" parent="." instance=ExtResource("2_board")]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
-shape = SubResource("BoxShape3D_board")
+[node name="SmallPaper" parent="notice_board" index="1"]
+visible = false
+
+[node name="Nails" parent="notice_board" index="2"]
+visible = false
+
+[node name="BigPaper" parent="notice_board" index="3"]
+visible = false
+
+[node name="NoteSlots" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="TopLeft" type="Marker3D" parent="NoteSlots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 1.55, 0.02)
+
+[node name="TopCenter" type="Marker3D" parent="NoteSlots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0.02)
+
+[node name="TopRight" type="Marker3D" parent="NoteSlots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.55, 0.02)
+
+[node name="BottomLeft" type="Marker3D" parent="NoteSlots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 1.13, 0.02)
+
+[node name="BottomRight" type="Marker3D" parent="NoteSlots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.13, 0.02)
+
+[node name="Orders" type="Node3D" parent="."]
+
+[node name="NoteSpawner" type="MultiplayerSpawner" parent="."]
+unique_name_in_owner = true
+spawn_path = NodePath("../Orders")
+
+[node name="RefillTimer" type="Timer" parent="."]
+unique_name_in_owner = true
+wait_time = 8.0
+one_shot = true
+
+[editable path="notice_board"]

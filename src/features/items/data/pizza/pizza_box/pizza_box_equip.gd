@@ -1,5 +1,7 @@
 extends ItemEquip
 
+@onready var _note: Note = %Note
+
 
 func _ready() -> void:
 	super()
@@ -15,8 +17,6 @@ func _on_unequipped() -> void:
 		ItemManager.item_data_changed.disconnect(_on_item_data_changed)
 
 
-# The note is written by the mission board while this box is held, so the label reacts to
-# live item data instead of only reading it once.
 func _on_item_data_changed(changed_id: int, key: StringName) -> void:
 	if changed_id != item_id:
 		return
@@ -28,12 +28,8 @@ func _on_item_data_changed(changed_id: int, key: StringName) -> void:
 
 func _update_note() -> void:
 	var location: StringName = ItemManager.get_item_data(item_id, &"location", &"")
-	if location == &"":
-		%NoteLabel.hide()
-		return
 	var reward := int(ItemManager.get_item_data(item_id, &"reward", 0))
-	%NoteLabel.text = "%s — %d€" % [String(location), reward]
-	%NoteLabel.show()
+	_note.show_delivery(location, reward)
 
 
 func _update_visuals() -> void:

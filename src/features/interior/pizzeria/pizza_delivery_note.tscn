@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/interior/pizzeria/pizza_delivery_note.gd" id="1_delivery"]
+[ext_resource type="PackedScene" uid="uid://cpcs3tqbenm3u" path="res://src/features/missions/props/note.tscn" id="2_note"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_note"]
+size = Vector3(0.28, 0.28, 0.025)
+
+[node name="PizzaDeliveryNote" type="Area3D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("1_delivery")
+
+[node name="Note" parent="." instance=ExtResource("2_note")]
+unique_name_in_owner = true
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_note")

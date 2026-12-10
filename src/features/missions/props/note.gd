@@ -7,10 +7,19 @@ extends Node3D
 		text = val
 		_update()
 
+@onready var _label: Label3D = %Label3D
+
 
 func _ready() -> void:
 	_update()
 
 
+func show_delivery(destination: StringName, reward: int) -> void:
+	visible = destination != &""
+	if visible:
+		text = "%s\n€%d" % [String(destination).capitalize(), reward]
+
+
 func _update() -> void:
-	%Label3D.text = text
+	if _label != null:
+		_label.text = text
