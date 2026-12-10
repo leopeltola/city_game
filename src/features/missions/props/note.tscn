@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://cpcs3tqbenm3u"]
+
+[ext_resource type="Script" uid="uid://c7hdq01gdt8ui" path="res://src/features/missions/props/note.gd" id="1_hdx1k"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_q1gf2"]
+size = Vector2(0.2, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_g318b"]
+albedo_color = Color(0.92, 0.84548, 0.7544, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_v6if8"]
+size = Vector2(0.023, 0.047)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hdx1k"]
+albedo_color = Color(0.7, 0.5819333, 0.37799996, 1)
+
+[node name="Note" type="Node3D" unique_id=1037481044]
+script = ExtResource("1_hdx1k")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=970190608]
+mesh = SubResource("QuadMesh_q1gf2")
+surface_material_override/0 = SubResource("StandardMaterial3D_g318b")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="." unique_id=1809853190]
+transform = Transform3D(0.97903526, -0.20369065, 0, 0.20369065, 0.97903526, 0, 0, 0, 1, 0, 0.09660134, 0.001)
+mesh = SubResource("QuadMesh_v6if8")
+surface_material_override/0 = SubResource("StandardMaterial3D_hdx1k")
+
+[node name="Label3D" type="Label3D" parent="." unique_id=347675985]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0034694225)
+pixel_size = 0.001
+shaded = true
+double_sided = false
+text = "Note to self"
+font_size = 30
+outline_size = 6
+autowrap_mode = 3
+width = 195.945
