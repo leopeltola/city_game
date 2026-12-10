@@ -21,19 +21,19 @@ visible = false
 unique_name_in_owner = true
 
 [node name="TopLeft" type="Marker3D" parent="NoteSlots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 1.55, 0.02)
+transform = Transform3D(0.98768834, -0.15643447, 0, 0.15643447, 0.98768834, 0, 0, 0, 1, -0.43, 1.565, 0.02)
 
 [node name="TopCenter" type="Marker3D" parent="NoteSlots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0.02)
+transform = Transform3D(0.99756405, 0.06975647, 0, -0.06975647, 0.99756405, 0, 0, 0, 1, -0.055, 1.51, 0.02)
 
 [node name="TopRight" type="Marker3D" parent="NoteSlots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.55, 0.02)
+transform = Transform3D(0.99862953, -0.05233596, 0, 0.05233596, 0.99862953, 0, 0, 0, 1, 0.395, 1.61, 0.02)
 
 [node name="BottomLeft" type="Marker3D" parent="NoteSlots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 1.13, 0.02)
+transform = Transform3D(0.99254615, 0.12186934, 0, -0.12186934, 0.99254615, 0, 0, 0, 1, -0.31, 1.105, 0.02)
 
 [node name="BottomRight" type="Marker3D" parent="NoteSlots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.13, 0.02)
+transform = Transform3D(0.99452190, -0.10452846, 0, 0.10452846, 0.99452190, 0, 0, 0, 1, 0.225, 1.175, 0.02)
 
 [node name="Orders" type="Node3D" parent="."]
 
