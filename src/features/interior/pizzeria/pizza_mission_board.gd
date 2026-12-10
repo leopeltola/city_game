@@ -9,7 +9,15 @@ extends Interactable
 
 
 func get_prompt(player_id: int) -> String:
-	return prompt if can_interact(player_id) else ""
+	if can_interact(player_id):
+		return prompt
+	var player := PlayerManager.get_player_node_by_id(player_id)
+	var item := player.get_equipped_item() if player != null else null
+	if item != null and ItemManager.get_item_data(item.item_id, &"type") == "pizza_box":
+		var location: StringName = ItemManager.get_item_data(item.item_id, &"location", &"")
+		if location != &"":
+			return "Deliver to %s" % location
+	return "Hold a boxed pizza to assign a delivery"
 
 
 func can_interact(player_id: int) -> bool:

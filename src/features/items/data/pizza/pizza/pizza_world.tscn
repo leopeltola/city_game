@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://r7v204dvfd1j" path="res://src/features/items/data/pizza/pizza/pizza_world.gd" id="1_jfp5j"]
 [ext_resource type="Resource" uid="uid://decolqh3h5w4h" path="res://src/features/items/data/pizza/pizza/pizza.tres" id="2_jfp5j"]
-[ext_resource type="Script" uid="uid://doh232h30do8l" path="res://src/features/items/data/pizza/pizza/pizza_interactable_area.gd" id="3_jfp5j"]
+[ext_resource type="Script" uid="uid://cpm5k01qnjn7y" path="res://src/features/items/world_item_interactable_area.gd" id="3_jfp5j"]
 [ext_resource type="PackedScene" uid="uid://dib21si3rbiff" path="res://src/features/items/data/pizza/pizza/pizza_base.glb" id="4_fsfyb"]
 [ext_resource type="PackedScene" uid="uid://tsru8qetar5n" path="res://src/features/items/data/pizza/pizza/pizza_ingredients.glb" id="5_jfp5j"]
 

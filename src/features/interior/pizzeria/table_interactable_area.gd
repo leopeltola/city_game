@@ -3,7 +3,7 @@ extends Interactable
 
 
 func get_prompt(player_id: int) -> String:
-	return prompt if can_interact(player_id) else ""
+	return prompt if can_interact(player_id) else "Hold dough to shape a pizza"
 
 
 func can_interact(player_id: int) -> bool:

@@ -3,8 +3,7 @@ extends ItemEquip
 
 func _ready() -> void:
 	super()
-	var is_empty = ItemManager.get_item_data(item_id, &"is_empty", true)
-	_update_visuals(is_empty)
+	_update_visuals()
 
 	_update_note()
 	ItemManager.item_data_changed.connect(_on_item_data_changed)
@@ -19,7 +18,11 @@ func _on_unequipped() -> void:
 # The note is written by the mission board while this box is held, so the label reacts to
 # live item data instead of only reading it once.
 func _on_item_data_changed(changed_id: int, key: StringName) -> void:
-	if changed_id == item_id and (key == &"location" or key == &"reward"):
+	if changed_id != item_id:
+		return
+	if key == &"is_empty":
+		_update_visuals()
+	elif key == &"location" or key == &"reward":
 		_update_note()
 
 
@@ -33,8 +36,5 @@ func _update_note() -> void:
 	%NoteLabel.show()
 
 
-func _update_visuals(is_empty: bool) -> void:
-	if is_empty:
-		%pizza.hide()
-	else:
-		%pizza.show()
+func _update_visuals() -> void:
+	%pizza.visible = not ItemManager.get_item_data(item_id, &"is_empty", true)

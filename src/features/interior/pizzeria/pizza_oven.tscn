@@ -55,10 +55,11 @@ script = ExtResource("1_eo8rd")
 unique_name_in_owner = true
 libraries/ = SubResource("AnimationLibrary_eo8rd")
 
-[node name="OvenInteractableArea" type="Area3D" parent="." unique_id=77217607]
+[node name="OvenInteractableArea" type="Area3D" parent="." unique_id=77217607 node_paths=PackedStringArray("oven")]
 unique_name_in_owner = true
 script = ExtResource("3_u2uel")
-prompt = "Cook Pizza"
+prompt = "Bake Pizza"
+oven = NodePath("..")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="OvenInteractableArea" unique_id=633702964]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.024169922, 0.26352334, 0.13671875)

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bekex7ky30uus" path="res://src/features/items/data/pizza/pizza_box/pizza_box_world.gd" id="1_e4ah0"]
 [ext_resource type="Resource" uid="uid://tt7ole16uql5" path="res://src/features/items/data/pizza/pizza_box/pizza_box.tres" id="2_e4ah0"]
-[ext_resource type="Script" uid="uid://b3a5x0wb8dy61" path="res://src/features/interaction/interactable_area.gd" id="3_paawa"]
+[ext_resource type="Script" uid="uid://cpm5k01qnjn7y" path="res://src/features/items/world_item_interactable_area.gd" id="3_paawa"]
 [ext_resource type="PackedScene" uid="uid://c6qvimd04e1hx" path="res://src/features/items/data/pizza/pizza_box/pizza_box_base.glb" id="4_e4ah0"]
 [ext_resource type="PackedScene" uid="uid://dib21si3rbiff" path="res://src/features/items/data/pizza/pizza/pizza_base.glb" id="5_ftrqp"]
 [ext_resource type="PackedScene" uid="uid://c5wlmdki685ux" path="res://src/features/items/data/pizza/pizza_box/pizza_box_lid.glb" id="5_paawa"]
