@@ -37,7 +37,7 @@ func spawn_npc() -> void:
 		var radius := sqrt(randf()) * spawn_radius
 		offset = Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
 
-	%MultiplayerSpawner.spawn({ "id": _next_id, "offset": offset })
+	%MultiplayerSpawner.spawn({ "id": _next_id, "offset": offset, "outfit_seed": randi() })
 	_next_id += 1
 
 
@@ -45,4 +45,7 @@ func _spawn_func(data: Dictionary) -> Node:
 	var npc: Npc = npc_scene.instantiate()
 	npc.name = "Npc_%s" % data["id"]
 	npc.position = spawn_position + (data["offset"] as Vector3)
+	var citizen := npc as Citizen
+	if citizen != null:
+		citizen.outfit_seed = data["outfit_seed"]
 	return npc

@@ -7,6 +7,13 @@ extends Npc
 ## that cash within the ownership window counts as theft.
 
 const FLEE_ANIM := ActorAnimator.DEFAULT_IDLE
+const ACCESSORY_CHANCE := 0.35
+const OUTFIT_OPTIONS := {
+	PropSystem.PropSlot.TORSO: [&"hoodie", &"open_shirt", &"tank_top", &"suit"],
+	PropSystem.PropSlot.HAT: [&"cap", &"fedora"],
+	PropSystem.PropSlot.BEARD: [&"bandana", &"cigar", &"moustache"],
+	PropSystem.PropSlot.GLASSES: [&"aviator_glasses", &"circle_glasses", &"rect_glasses", &"rect_shades"],
+}
 
 enum State { WANDER, PAUSE, FLEE }
 
@@ -33,6 +40,9 @@ enum State { WANDER, PAUSE, FLEE }
 ## Seconds between flee destination refreshes.
 @export var flee_repath_interval := 1.0
 
+## Sent in the spawn data so each peer recreates the same outfit.
+var outfit_seed := -1
+
 var _state: State = State.PAUSE
 var _timer := 0.0
 var _target := Vector3.INF
@@ -45,8 +55,24 @@ var _base_speed_multiplier := 1.0
 
 func _ready() -> void:
 	super()
+	_mount_outfit.call_deferred()
 	_base_speed_multiplier = randf_range(1.0 - speed_variation, 1.0 + speed_variation)
 	_enter_pause()
+
+
+func _mount_outfit() -> void:
+	var rng := RandomNumberGenerator.new()
+	if outfit_seed == -1:
+		rng.randomize()
+	else:
+		rng.seed = outfit_seed
+
+	for slot: PropSystem.PropSlot in OUTFIT_OPTIONS:
+		if slot != PropSystem.PropSlot.TORSO and rng.randf() >= ACCESSORY_CHANCE:
+			continue
+		var options: Array = OUTFIT_OPTIONS[slot]
+		var item_name: StringName = options[rng.randi_range(0, options.size() - 1)]
+		prop_system.mount_visual(ItemManager.get_item_type(item_name), slot)
 
 
 func _mount_default_equipment() -> void:
