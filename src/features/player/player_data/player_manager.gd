@@ -37,7 +37,11 @@ func _on_net_peer_disconnected(id: int) -> void:
 		# PlayerSpawner syncs this to clients
 		var p := get_player_by_peer_id(id)
 		if p:
+			var player_node := get_player_node_by_id(p.player_id)
 			_remove_player(p)
+			if is_instance_valid(player_node):
+				player_node.queue_free()
+			p.queue_free()
 
 
 func _on_node_spawned(node: Node) -> void:
@@ -191,7 +195,8 @@ func _reset() -> void:
 
 
 func _remove_player(pd: PlayerData) -> void:
-	_player_data.erase(pd.peer_id)
+	if not _player_data.erase(pd.peer_id):
+		return
 	player_left.emit(pd)
 	push_warning("%s left" % pd.player_name)
 	ToastOverlay.show_info("%s left" % pd.player_name)

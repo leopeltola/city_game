@@ -208,7 +208,10 @@ func _poll_connection_state(remote_peer_id: int, connection: WebRTCPeerConnectio
 		peer_connected.emit(remote_peer_id)
 	elif current_state == WebRTCPeerConnection.STATE_FAILED or current_state == WebRTCPeerConnection.STATE_CLOSED:
 		remove_connection(remote_peer_id)
-		connection_error.emit("Peer connection failed for peer %d" % remote_peer_id)
+		# In server-authoritative mode each client has its own link to the server.
+		# Removing that link already notifies Godot about the peer disconnect.
+		if topology != 1 or not is_host:
+			connection_error.emit("Peer connection failed for peer %d" % remote_peer_id)
 
 
 func _on_peer_connected(remote_peer_id: int) -> void:
