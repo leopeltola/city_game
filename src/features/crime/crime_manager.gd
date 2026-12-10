@@ -75,7 +75,6 @@ func _physics_process(_delta: float) -> void:
 func _process_arrests(now: int) -> void:
 	for player_id: int in _arrest_deadlines.keys():
 		if now >= _arrest_deadlines[player_id]:
-			_arrest_deadlines.erase(player_id)
 			_force_detain(player_id)
 
 
@@ -219,19 +218,14 @@ func is_player_detained(player_id: int) -> bool:
 	return _detained.has(player_id)
 
 
-## Server-only bookkeeping: marks [param player_id] as locked in a cell. Clearing it
-## frees their cell reservation. Not a player state. Jailing pays out photo rewards once.
-func set_detained(player_id: int, value: bool) -> void:
-	if not Net.is_server:
+## Releases a jailed player when their assigned cell opens or they leave it.
+func release_detained(player_id: int, cell: JailCell) -> void:
+	if not Net.is_server or not is_player_detained(player_id):
 		return
-	if value:
-		if not _detained.has(player_id):
-			_detained[player_id] = true
-			_pay_bounty_rewards(player_id)
-	else:
-		_detained.erase(player_id)
-		_jail_reservations.erase(player_id)
-		_arrest_deadlines.erase(player_id)
+	if _jail_reservations.get(player_id) != cell:
+		return
+	_detained.erase(player_id)
+	_jail_reservations.erase(player_id)
 
 
 ## Server-only: pays every recorded contributor 25% of what they added to
@@ -278,7 +272,7 @@ func notify_arrived_at_jail(player_id: int) -> void:
 func _do_arrest(player_id: int) -> bool:
 	assert(Net.is_server)
 	var player: Player = PlayerManager.get_player_node_by_id(player_id)
-	if player == null:
+	if player == null or player.arrested or is_player_detained(player_id):
 		return false
 
 	var cell := _reserve_jail_cell(player_id)
@@ -299,29 +293,30 @@ func _do_arrest(player_id: int) -> bool:
 ## does the containing). The cell area drains their bounty from here.
 func _detain(player_id: int) -> void:
 	assert(Net.is_server)
-	if not _jail_reservations.has(player_id):
+	if not _arrest_deadlines.erase(player_id):
 		return
-	_arrest_deadlines.erase(player_id)
 
 	var cell: JailCell = _jail_reservations.get(player_id)
 	assert(cell != null, "No jail cell reserved for player %s" % player_id)
 	cell.door.set_open(false)
-	set_detained(player_id, true)
+	_detained[player_id] = true
 
 	var player: Player = PlayerManager.get_player_node_by_id(player_id)
 	if player != null:
 		player._rpc_set_arrested.rpc(false, Vector3.ZERO)
+	_pay_bounty_rewards(player_id)
 
 
 ## Teleports a suspect that never reached their cell, then detains them.
 func _force_detain(player_id: int) -> void:
-	if not _jail_reservations.has(player_id):
+	var player: Player = PlayerManager.get_player_node_by_id(player_id)
+	if player == null:
+		_arrest_deadlines.erase(player_id)
+		_jail_reservations.erase(player_id)
 		return
 	var cell: JailCell = _jail_reservations.get(player_id)
 	assert(cell != null, "No jail cell reserved for player %s" % player_id)
-	var player: Player = PlayerManager.get_player_node_by_id(player_id)
-	if player != null:
-		player._rpc_force_position.rpc(cell.get_stand_position())
+	player._rpc_force_position.rpc(cell.get_stand_position())
 	_detain(player_id)
 
 

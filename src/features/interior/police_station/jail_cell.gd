@@ -42,8 +42,7 @@ func _on_body_entered(body: Node3D) -> void:
 func _on_body_exited(body: Node3D) -> void:
 	if body is Player:
 		_occupants.erase(body.player_id)
-		if Net.is_server:
-			CrimeManager.set_detained(body.player_id, false)
+		CrimeManager.release_detained(body.player_id, self)
 
 
 func _physics_process(delta: float) -> void:
@@ -79,4 +78,4 @@ func _drain() -> void:
 func _release_occupants() -> void:
 	door.set_open(true)
 	for player_id: int in _occupants.keys():
-		CrimeManager.set_detained(player_id, false)
+		CrimeManager.release_detained(player_id, self)

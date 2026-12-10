@@ -75,11 +75,11 @@ func _on_pre_locomotion(delta: float) -> void:
 	_update_key_renewal(delta)
 
 
-## A wanted player is a valid suspect; one who is detained or no longer wanted is dropped.
+## A wanted player is a valid suspect until they are cuffed or detained.
 func _is_target_valid(target: Player) -> bool:
 	if not is_instance_valid(target):
 		return false
-	if CrimeManager.is_player_detained(target.player_id):
+	if target.arrested or CrimeManager.is_player_detained(target.player_id):
 		return false
 	return CrimeManager.is_player_wanted(target.player_id)
 
@@ -94,11 +94,7 @@ func _find_suspect() -> Player:
 	var best: Player = null
 	var best_distance := vision_range
 	for candidate: Player in PlayerManager.get_player_nodes():
-		if candidate == null or not is_instance_valid(candidate):
-			continue
-		if not CrimeManager.is_player_wanted(candidate.player_id):
-			continue
-		if CrimeManager.is_player_detained(candidate.player_id) or candidate.arrested:
+		if not _is_target_valid(candidate):
 			continue
 		var distance := global_position.distance_to(candidate.global_position)
 		if distance > vision_range or not _can_see(candidate):
@@ -121,7 +117,7 @@ func _on_target_down(distance: float) -> bool:
 func _do_escort() -> void:
 	if _target == null or not is_instance_valid(_target) \
 			or CrimeManager.is_player_detained(_target.player_id) \
-			or not CrimeManager.is_player_wanted(_target.player_id):
+			or not _target.arrested:
 		_target = null
 		_state = State.RETURN
 		return
