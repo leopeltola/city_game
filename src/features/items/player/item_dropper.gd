@@ -30,6 +30,11 @@ func drop_active_item() -> void:
 	if item_id == -1:
 		return
 
+	drop_in_front(item_id)
+
+
+## Spawns an item already removed from the player's inventory or outfit.
+func drop_in_front(item_id: int) -> void:
 	spawn_item(item_id, get_drop_position(), player.rotation)
 
 

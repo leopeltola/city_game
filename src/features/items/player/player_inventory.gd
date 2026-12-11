@@ -279,19 +279,25 @@ func wear_item(item_id: int) -> void:
 		_dropper.spawn_item(popped, player.global_position + Vector3.UP, player.rotation)
 
 
-## Removes the prop worn in [param slot] if there is one, returning it to the inventory (or dropping it if
-## the inventory is full).
+## Unequips a prop into the hand, or drops it in front of the player if the
+## inventory is full. Returns true if the prop was removed.
 ## [br][br]
 ## Authority-only.
-func unwear_prop_slot(slot: PropSystem.PropSlot) -> void:
+func unwear_prop_slot(slot: PropSystem.PropSlot) -> bool:
 	assert(is_multiplayer_authority(), "Must be called on the network authority")
 
 	var prop_system := player.prop_system
-	if prop_system == null:
-		return
-	var item_id := prop_system.unwear(slot)
-	if item_id != -1 and not try_add_item(item_id):
-		_dropper.spawn_item(item_id, player.global_position + Vector3.UP, player.rotation)
+	if prop_system == null or player.is_action_locked():
+		return false
+	var item_id := prop_system.get_worn_item_id(slot)
+	if item_id == -1 or not ItemManager.has_item(item_id):
+		return false
+	if has_free_slot() and _active_slot_locked():
+		return false
+	prop_system.unwear(slot)
+	if not pickup_item(item_id):
+		_dropper.drop_in_front(item_id)
+	return true
 
 
 # Attempts to add cash to the inventory, respecting the per-stack cash limit.
