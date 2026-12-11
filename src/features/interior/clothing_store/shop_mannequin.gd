@@ -21,35 +21,23 @@ func _ready() -> void:
 
 
 func _on_interacted(player_id: int) -> void:
-	var label := "Purchase"
-	if shown_item:
-		label = "Bought %s" % shown_item.display_name
-	if not MoneyManager.pay(player_id, price, label):
+	if shown_item == null:
+		return
+	var player := PlayerManager.get_player_node_by_id(player_id)
+	if player == null or player.inventory == null or not player.inventory.is_multiplayer_authority():
+		return
+	if not MoneyManager.pay(player_id, price, "Bought %s" % shown_item.display_name):
 		return
 
 	Audio.play_sfx_3d(CASH_SFX, global_position, -6.0, 25.0, true)
-	spawn_item()
+	var item_id := ItemManager.create_item_of_type(shown_item.name)
+	if not player.inventory.try_add_item(item_id):
+		ItemManager.create_world_item_for(
+			item_id,
+			%ItemSpawnPos.global_position,
+			%ItemSpawnPos.global_rotation,
+		)
 
 
 func get_price() -> int:
 	return price
-
-
-func spawn_item() -> void:
-	if Net.is_client:
-		_rpc_spawn_item.rpc_id(1)
-	elif Net.is_server:
-		_rpc_spawn_item()
-
-
-@rpc("any_peer", "reliable", "call_remote")
-func _rpc_spawn_item() -> void:
-	assert(Net.is_server)
-	var item_name = shown_item.name
-	var id: int = ItemManager.create_item_of_type(item_name)
-	ItemManager.create_world_item_for(
-		id,
-		%ItemSpawnPos.global_position,
-		%ItemSpawnPos.global_rotation,
-		Vector3.ZERO,
-	)
