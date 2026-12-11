@@ -213,6 +213,21 @@ func get_player_bounty(player_id: int) -> int:
 	return _bounty_data.get(player_id, 0)
 
 
+## Pays down a wanted bounty euro for euro using the player's equipped cash.
+func pay_bounty_with_cash(player_id: int, requested_amount: int) -> void:
+	if not Net.is_server:
+		return
+	var bounty := get_player_bounty(player_id)
+	var payment := mini(requested_amount, bounty)
+	if payment <= 0 or not MoneyManager.take_cash(player_id, payment):
+		return
+
+	var remaining := bounty - payment
+	if remaining == 0:
+		_bounty_contributions.erase(player_id)
+	_set_server_bounty(player_id, remaining)
+
+
 ## Returns whether the player is currently locked in a closed cell.
 func is_player_detained(player_id: int) -> bool:
 	return _detained.has(player_id)

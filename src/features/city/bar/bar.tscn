@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://blxdkgbi8pupx" path="res://src/features/city/bar/assets/bar.glb" id="1_bf8fi"]
 [ext_resource type="PackedScene" uid="uid://c8y3bh4fyindx" path="res://src/features/interior/pizzeria/pizzeria_table.glb" id="2_gt6d8"]
 [ext_resource type="PackedScene" uid="uid://mgl58jvmmt3r" path="res://src/features/interior/pizzeria/pizzeria_chair.glb" id="3_4tl63"]
+[ext_resource type="PackedScene" path="res://src/features/npc/bounty_fixer/bounty_fixer.tscn" id="4_fixer"]
 
 [node name="Bar" type="Node3D" unique_id=362981334]
 
@@ -34,3 +35,6 @@ light_color = Color(1, 1, 0.9882353, 1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2, -7)
 light_color = Color(1, 1, 0.9882353, 1)
 omni_range = 3.0
+
+[node name="BountyFixer" parent="." instance=ExtResource("4_fixer")]
+position = Vector3(1, 0, -1)

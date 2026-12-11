@@ -175,7 +175,7 @@ func pay(player_id: int, amount: int, label: String = "Purchase") -> bool:
 ## Deducts [param amount] from the equipped cash/briefcase only (never a card). Used by
 ## cash-only machines such as the slot machine.
 ## [br][br]
-## Called on the acting client.
+## Can also be called on the server for server-authoritative transactions.
 func take_cash(player_id: int, amount: int) -> bool:
 	if amount <= 0:
 		return false
@@ -323,7 +323,8 @@ func _take_from_money_item(player_id: int, amount: int) -> bool:
 
 	var remaining := total - amount
 	if remaining <= 0 and item.item_type.name == &"cash":
-		player.inventory.pop_active_item()
+		if player.inventory.is_multiplayer_authority():
+			player.inventory.pop_active_item()
 		ItemManager.destroy_item(item_id)
 	else:
 		ItemManager.set_and_sync_item_data(item_id, "money", remaining)
