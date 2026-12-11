@@ -36,5 +36,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2, -7)
 light_color = Color(1, 1, 0.9882353, 1)
 omni_range = 3.0
 
-[node name="BountyFixer" parent="." instance=ExtResource("4_fixer")]
-position = Vector3(1, 0, -1)
+[node name="BountyFixer" parent="." unique_id=1124530985 instance=ExtResource("4_fixer")]
+transform = Transform3D(-0.63990927, 0, -0.76845044, 0, 1, 0, 0.76845044, 0, -0.63990927, -2.7114446, 0, -1.1359379)
+cash = 100
+nav_repath_distance = 0.75
+nav_repath_interval = 0.25
+network_sync_interval = 0.1
+ragdoll_sync_interval = 0.03333333333333333
+interest_radius = 60.0
+interest_hysteresis = 15.0

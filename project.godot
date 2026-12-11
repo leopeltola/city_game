@@ -10,12 +10,12 @@ config_version=5
 
 [application]
 
-config/name="City Game"
+config/name="Euro Hustlers"
 config/tags=PackedStringArray("online")
 run/main_scene="uid://cb8vft8i7s12g"
 config/features=PackedStringArray("4.7", "Forward Plus")
 run/max_fps=60
-config/icon="res://icon.svg"
+config/icon="uid://baxbrijn15nhh"
 
 [audio]
 
