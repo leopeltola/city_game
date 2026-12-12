@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/features/city/street_props/tree.glb" id="1_tree"]
+
+[sub_resource type="CylinderShape3D" id="Cylinder_trunk"]
+height = 2.8
+radius = 0.235
+
+[node name="Tree" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_tree")]
+
+[node name="TrunkCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.4, 0)
+shape = SubResource("Cylinder_trunk")
