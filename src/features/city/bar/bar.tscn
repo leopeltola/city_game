@@ -6,8 +6,18 @@
 [ext_resource type="PackedScene" path="res://src/features/npc/bounty_fixer/bounty_fixer.tscn" id="4_fixer"]
 [ext_resource type="PackedScene" path="res://src/features/missions/mafia/board.tscn" id="5_jobs"]
 [ext_resource type="PackedScene" uid="uid://ckgeoe73p27cl" path="res://src/features/interior/pizzeria/pizzeria_sofa.glb" id="6_joml0"]
+[ext_resource type="PackedScene" path="res://src/features/npc/lender/lender.tscn" id="7_lender"]
 
 [node name="Bar" type="Node3D" unique_id=362981334]
+
+[node name="Lender" parent="." unique_id=1154244733 instance=ExtResource("7_lender")]
+transform = Transform3D(-0.5933019, 0, 0.80498016, 0, 1, 0, -0.80498016, 0, -0.5933019, 2.484794, -2.3841858e-07, -6.238319)
+nav_repath_distance = 0.75
+nav_repath_interval = 0.25
+network_sync_interval = 0.1
+ragdoll_sync_interval = 0.03333333333333333
+interest_radius = 60.0
+interest_hysteresis = 15.0
 
 [node name="MafiaBoard" parent="." unique_id=1223656872 instance=ExtResource("5_jobs")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.94, 0.30642456, -1.65)

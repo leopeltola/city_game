@@ -2,6 +2,23 @@
 
 [ext_resource type="Script" path="res://src/features/hud/personal_menu/finances_ui/finances_ui.gd" id="1_fin"]
 
+[sub_resource type="StyleBoxFlat" id="LoanPanel"]
+content_margin_left = 12.0
+content_margin_top = 7.0
+content_margin_right = 12.0
+content_margin_bottom = 7.0
+bg_color = Color(0.17, 0.16, 0.19, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="Track"]
+bg_color = Color(0.35, 0.33, 0.37, 1)
+
+[sub_resource type="StyleBoxFlat" id="Paid"]
+bg_color = Color(0.43, 0.84, 0.65, 1)
+
 [node name="FinancesUI" type="MarginContainer"]
 offset_right = 354.0
 offset_bottom = 248.0
@@ -35,6 +52,44 @@ horizontal_alignment = 2
 custom_minimum_size = Vector2(0, 3)
 layout_mode = 2
 color = Color(0.7982593, 0.7982595, 0.7982593, 1)
+
+[node name="Loan" type="PanelContainer" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("LoanPanel")
+
+[node name="Rows" type="VBoxContainer" parent="VBoxContainer/Loan"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Header" type="HBoxContainer" parent="VBoxContainer/Loan/Rows"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="VBoxContainer/Loan/Rows/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.83, 0.53, 1)
+text = "Mafia loan"
+
+[node name="LoanBalance" type="Label" parent="VBoxContainer/Loan/Rows/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "No active loan"
+
+[node name="LoanProgress" type="ProgressBar" parent="VBoxContainer/Loan/Rows"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+theme_override_styles/background = SubResource("Track")
+theme_override_styles/fill = SubResource("Paid")
+show_percentage = false
+
+[node name="LoanDeadline" type="Label" parent="VBoxContainer/Loan/Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
 
 [node name="CardsTitle" type="Label" parent="VBoxContainer"]
 layout_mode = 2

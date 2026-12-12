@@ -48,7 +48,7 @@ func _refresh_money_display() -> void:
 		return
 	_last_display_money = money_amount
 
-	%MoneyLabel.text = str(money_amount) + "€"
+	%MoneyLabel.text = MoneyManager.euros(money_amount)
 
 	var cash_container = %CashContainer
 	var fill_ratio: float = clampf(float(money_amount) / float(MAX_MONEY), 0.0, 1.0)

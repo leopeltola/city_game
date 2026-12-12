@@ -1,6 +1,6 @@
 class_name FinancesUI
 extends MarginContainer
-## Finances tab: the local player's bank balance, debit cards and transaction history.
+## Finances tab: the local player's bank balance, mafia loan, cards and history.
 ##
 ## Rebuilds on show and whenever [MoneyManager] reports a change for the local player.
 
@@ -9,11 +9,18 @@ const COLOR_NEGATIVE := Color(0.749, 0.243, 0.243)
 const COLOR_MUTED := Color(0.441, 0.441, 0.441)
 
 @onready var _balance_label: Label = %BalanceLabel
+@onready var _loan_balance: Label = %LoanBalance
+@onready var _loan_progress: ProgressBar = %LoanProgress
+@onready var _loan_deadline: Label = %LoanDeadline
 @onready var _cards_container: VBoxContainer = %CardsContainer
 @onready var _history_container: VBoxContainer = %HistoryContainer
 
 
 func _ready() -> void:
+	var timer := Timer.new()
+	add_child(timer)
+	timer.timeout.connect(_refresh_loan)
+	timer.start(0.5)
 	visibility_changed.connect(_on_visibility_changed)
 	MoneyManager.balance_changed.connect(func(_player_id: int, _balance: int) -> void: _refresh_if_visible())
 	MoneyManager.history_changed.connect(func(_player_id: int) -> void: _refresh_if_visible())
@@ -26,7 +33,8 @@ func refresh() -> void:
 	if player == null:
 		return
 	var player_id := player.player_id
-	_balance_label.text = "%d€" % MoneyManager.get_balance(player_id)
+	_balance_label.text = MoneyManager.euros(MoneyManager.get_balance(player_id))
+	_refresh_loan()
 	_refresh_cards(player_id)
 	_refresh_history(player_id)
 
@@ -34,8 +42,41 @@ func refresh() -> void:
 ## Rebuilds and asks the server for the latest history. Use when the tab is opened, so a
 ## client that missed earlier pushes still gets the full list.
 func refresh_from_server() -> void:
+	MafiaLoans.request_update()
 	MoneyManager.request_history()
 	refresh()
+
+
+func _refresh_loan() -> void:
+	if not is_visible_in_tree():
+		return
+	var player := PlayerManager.get_local_player_node_or_null()
+	if player:
+		_show_loan(MafiaLoans.get_loan(player.player_id))
+
+
+func _show_loan(loan: MafiaLoans.Loan) -> void:
+	_loan_progress.visible = loan != null
+	_loan_deadline.visible = loan != null
+	if loan == null:
+		_loan_balance.text = "No active loan"
+		return
+	var total := loan.total
+	_loan_balance.text = "%s left to repay" % MoneyManager.euros(total - loan.paid)
+	_loan_progress.max_value = total
+	_loan_progress.value = loan.paid
+	var bill := loan.schedule(loan.elapsed())
+	var parts: Array[String] = []
+	if bill.overdue > 0:
+		parts.append("%s is overdue." % MoneyManager.euros(bill.overdue))
+	if bill.due > 0:
+		parts.append("Pay %s %sat the bar within %02d:%02d." % [
+			MoneyManager.euros(bill.due), "in total " if bill.overdue else "", bill.seconds / 60, bill.seconds % 60])
+	_loan_deadline.text = "Borrowed %s plus %s interest. Paid %s of %s.\n%s" % [
+		MoneyManager.euros(loan.principal), MoneyManager.euros(total - loan.principal),
+		MoneyManager.euros(loan.paid), MoneyManager.euros(total), " ".join(parts)]
+	_loan_deadline.add_theme_color_override("font_color",
+		Color("ffaba0") if bill.overdue else Color("eeeaf3"))
 
 
 func _refresh_if_visible() -> void:
@@ -92,8 +133,8 @@ func _refresh_history(player_id: int) -> void:
 		var color := COLOR_POSITIVE if amount >= 0 else COLOR_NEGATIVE
 		_history_container.add_child(
 			_make_row(
-				"%s  ·  %s" % [label, _format_time(time)],
-				"%s%d€" % [sign, absi(amount)],
+				"%s (%s)" % [label, _format_time(time)],
+				sign + MoneyManager.euros(absi(amount)),
 				color,
 			)
 		)

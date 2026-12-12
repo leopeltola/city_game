@@ -45,6 +45,13 @@ text = "0"
 alignment = 1
 select_all_on_focus = true
 
+[node name="Preview" type="Label" parent="GameWindow/VBoxContainer"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 14
+
 [node name="HBoxContainer" type="HBoxContainer" parent="GameWindow/VBoxContainer" unique_id=737433612]
 layout_mode = 2
 

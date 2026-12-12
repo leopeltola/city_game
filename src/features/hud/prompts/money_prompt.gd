@@ -20,6 +20,7 @@ signal _resolved(result: Result)
 
 var _regex := RegEx.create_from_string(r"\D")
 var _max_amount: int = 0
+var _preview := Callable()
 
 
 func _ready() -> void:
@@ -46,13 +47,15 @@ func _input(event: InputEvent) -> void:
 ## Awaits until player either cancels or inputs a valid amount (0+).
 ## Cancels any ongoing prompt before starting a new one.
 ## [title] overrides the prompt's label text when provided.
-func prompt(max_val: int, default: int = 0, title: String = "") -> Result:
+func prompt(max_val: int, default: int = 0, title: String = "", preview := Callable()) -> Result:
 	if visible:
 		_cancel()
 
 	_max_amount = max_val
+	_preview = preview
 	label.text = title if not title.is_empty() else DEFAULT_TITLE
 	line_edit.text = str(default) if default > 0 else ""
+	_update_preview()
 
 	var _prev_mouse_mode := Input.mouse_mode
 	if _prev_mouse_mode != Input.MOUSE_MODE_VISIBLE:
@@ -79,10 +82,6 @@ func _play_intro() -> void:
 
 func _on_text_changed(new_text: String) -> void:
 	var stripped := _regex.sub(new_text, "", true)
-	if stripped.is_empty():
-		line_edit.text = ""
-		return
-
 	if stripped.to_int() > _max_amount:
 		stripped = str(_max_amount)
 
@@ -90,6 +89,13 @@ func _on_text_changed(new_text: String) -> void:
 		var caret_pos := mini(line_edit.caret_column, stripped.length())
 		line_edit.text = stripped
 		line_edit.caret_column = caret_pos
+	_update_preview()
+
+
+func _update_preview() -> void:
+	%Preview.visible = _preview.is_valid()
+	if _preview.is_valid():
+		%Preview.text = _preview.call(line_edit.text.to_int())
 
 
 func _try_submit() -> void:

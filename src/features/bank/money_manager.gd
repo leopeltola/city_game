@@ -66,6 +66,13 @@ func _on_player_added(pd: PlayerData) -> void:
 
 #region Reads
 
+## Keep thousands grouped with spaces regardless of the system locale.
+func euros(amount: int) -> String:
+	var digits := str(amount).trim_prefix("-")
+	for i in range(digits.length() - 3, 0, -3):
+		digits = digits.insert(i, " ")
+	return ("-" if amount < 0 else "") + digits + "€"
+
 ## Returns [param player_id]'s account balance (€). Available on every peer.
 func get_balance(player_id: int) -> int:
 	return _balance.get(player_id, 0)

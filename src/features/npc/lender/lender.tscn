@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/features/humanoid/humanoid.tscn" id="1_humanoid"]
+[ext_resource type="Script" path="res://src/features/npc/npc.gd" id="2_npc"]
+[ext_resource type="Script" path="res://src/features/npc/npc_loadout.gd" id="3_loadout"]
+[ext_resource type="Resource" path="res://src/features/items/data/suit/suit.tres" id="4_suit"]
+[ext_resource type="Resource" path="res://src/features/items/data/fedora/fedora.tres" id="5_fedora"]
+[ext_resource type="Resource" path="res://src/features/items/data/aviator_glasses/aviator_glasses.tres" id="6_aviator_glasses"]
+[ext_resource type="Script" path="res://src/features/npc/lender/loan_desk.gd" id="7_payment"]
+
+[ext_resource type="PackedScene" path="res://src/features/items/data/briefcase/briefcase.glb" id="8_case"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_payment"]
+radius = 0.4
+height = 1.8
+
+[node name="Lender" instance=ExtResource("1_humanoid")]
+script = ExtResource("2_npc")
+cash = 0
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+unique_name_in_owner = true
+
+[node name="NpcLoadout" type="Node" parent="."]
+script = ExtResource("3_loadout")
+torso = ExtResource("4_suit")
+hat = ExtResource("5_fedora")
+glasses = ExtResource("6_aviator_glasses")
+
+[node name="LoanDesk" type="Area3D" parent="." node_paths=PackedStringArray("lender")]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("7_payment")
+lender = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LoanDesk"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_payment")
+
+[node name="Briefcase" parent="LeftItemSlot" instance=ExtResource("8_case")]
+
