@@ -1,36 +1,52 @@
 [gd_scene format=3 uid="uid://bib4bsaoddr7e"]
 
 [ext_resource type="Script" uid="uid://dkwvg7b1vjm1n" path="res://src/features/main_menu/loading_screen.gd" id="1_acg6j"]
+[ext_resource type="PackedScene" path="res://src/features/ui/theme/basic/scrolling_bg_light.tscn" id="2_bg"]
+[ext_resource type="FontVariation" path="res://src/features/ui/theme/font_title.tres" id="3_title"]
 
-[node name="LoadingScreen" type="Control" unique_id=1363088636]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[sub_resource type="StyleBoxFlat" id="Fill"]
+bg_color = Color(0.18, 0.18, 0.18, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+
+[node name="LoadingScreen" type="CanvasLayer" unique_id=1363088636]
+layer = 100
 script = ExtResource("1_acg6j")
 
-[node name="ColorRect" type="ColorRect" parent="." unique_id=394995473]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.22, 0.15858334, 0.0726, 1)
+[node name="Background" parent="." instance=ExtResource("2_bg")]
 
-[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1678239904]
-layout_mode = 1
+[node name="Center" type="CenterContainer" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="ProgressBar" type="ProgressBar" parent="CenterContainer" unique_id=2504023]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 0)
+[node name="Content" type="VBoxContainer" parent="Center"]
+custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Center/Content"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_title")
+theme_override_font_sizes/font_size = 44
+text = "Euro Hustlers"
+horizontal_alignment = 1
+
+[node name="ProgressBar" type="ProgressBar" parent="Center/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+theme_override_styles/fill = SubResource("Fill")
 max_value = 1.0
 step = 0.001
+show_percentage = false
+
+[node name="Status" type="Label" parent="Center/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Loading city…"
+horizontal_alignment = 1

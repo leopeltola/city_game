@@ -10,6 +10,7 @@ var _current_ingame_instance: Node = null
 var _is_dedicated_server := false
 var _dev_mode := false
 var _loading_started := false
+var _load_screen: CanvasLayer
 
 const MIN_CLIENTS_TO_START := 2
 
@@ -61,26 +62,34 @@ func move_to_main_menu() -> void:
 func rpc_start_loading() -> void:
 	%MainMenu.hide()
 
-	var load_screen := LOADING_SCREEN_SCENE.instantiate()
-	add_child(load_screen)
+	_load_screen = LOADING_SCREEN_SCENE.instantiate()
+	add_child(_load_screen)
 
 	var packed_scene: PackedScene = await BackgroundLoader.load_resource(
 		INGAME_SCENE_PATH,
-		load_screen.set_progress,
+		_load_screen.set_progress,
 	)
 
+	if not is_instance_valid(_load_screen) or _load_screen.is_queued_for_deletion():
+		return
+	if packed_scene == null:
+		push_error("Failed to load " + INGAME_SCENE_PATH)
+		Lobby.instance.leave()
+		move_to_main_menu()
+		return
+
+	_load_screen.set_stage("Preparing city…", 0.8)
+	await get_tree().process_frame
 	var scene_inst := packed_scene.instantiate()
 	_current_ingame_instance = scene_inst
 
 	if not Net.is_server:
 		add_child(scene_inst)
 		scene_inst.process_mode = Node.PROCESS_MODE_DISABLED
-		load_screen.queue_free()
-		ReadyTracker.set_ready("ingame_loaded")
-	else:
-		load_screen.queue_free()
-		ReadyTracker.set_ready("ingame_loaded")
 
+	_load_screen.set_stage("Waiting for players…", 0.9)
+	ReadyTracker.set_ready("ingame_loaded")
+	if Net.is_server:
 		while not ReadyTracker.is_event_complete("ingame_loaded"):
 			await get_tree().process_frame
 		rpc_finalize_game_start.rpc()
@@ -97,6 +106,12 @@ func rpc_finalize_game_start() -> void:
 		if is_instance_valid(_current_ingame_instance) \
 				and _current_ingame_instance.process_mode == PROCESS_MODE_DISABLED:
 			_current_ingame_instance.process_mode = PROCESS_MODE_INHERIT
+
+	# Development servers can also run without a local player.
+	if _is_dedicated_server or (Net.is_server and PlayerManager.get_local_player_or_null() == null):
+		_load_screen.queue_free()
+	else:
+		_load_screen.finish_when_playable()
 
 
 ## Parses and applies window sizing and screen placement from CLI arguments.
