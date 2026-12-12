@@ -65,6 +65,7 @@ func _ready() -> void:
 		if HUD.instance:
 			HUD.instance.set_stamina(1.0)
 		$Visual/guy/Armature/Skeleton3D/Head.hide()
+		%HeadItemSlot.hide()
 		prop_system.refresh_base_body()
 	else:
 		%ItemInventoryUI.queue_free()
