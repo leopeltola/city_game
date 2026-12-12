@@ -21,6 +21,9 @@ enum Phase { NONE, ATTACKING, GUARDING }
 ## Emitted on the local client when an attack lands on a new target.
 signal attack_hit(target: Node, attack: MeleeAttack)
 
+const MeleeImpact := preload("res://src/features/items/melee/melee_impact.gd")
+
+@export var heavy_impact := false
 @export var hit_sound: AudioStream = null
 @export var block_sound: AudioStream = null
 ## Played on every peer at the start of a swing (a whoosh for the bat, a punch-air
@@ -315,7 +318,7 @@ func _physics_process(_delta: float) -> void:
 		sc.target_position = sc.to_local(_prev_cast_pos[sc])
 		sc.force_shapecast_update()
 		for i in sc.get_collision_count():
-			_resolve_hit(sc.get_collider(i))
+			_resolve_hit(sc.get_collider(i), sc.get_collision_point(i))
 			if _phase != Phase.ATTACKING:
 				return # staggered/blocked: the swing was cut short, stop registering
 		_prev_cast_pos[sc] = sc.global_position
@@ -343,7 +346,7 @@ func on_hit_window_end() -> void:
 	_disable_hit_shapes()
 
 
-func _resolve_hit(collider: Object) -> void:
+func _resolve_hit(collider: Object, contact: Vector3) -> void:
 	if collider in _hit_targets:
 		return
 	_hit_targets.append(collider)
@@ -369,11 +372,26 @@ func _resolve_hit(collider: Object) -> void:
 	var player_id = player.get("player_id")
 	var attacker_id: int = player_id if player_id != null else 0
 	target.get_hit(attack.damage, force, attack.interrupts_target, attack.ragdoll, attacker_id)
-	_rpc_play_sfx.rpc("hit")
+	_play_hit_feedback(target, contact)
 	attack_hit.emit(target, attack)
 	_register_assault_guilt(target, attack, attacker_id)
 	if attack.stagger_on_hit:
 		_rpc_interrupt.rpc(attack.hit_blend)
+
+
+func _play_hit_feedback(target: Node, contact: Vector3) -> void:
+	_rpc_play_sfx.rpc("hit")
+	# Vehicles also receive melee damage. Only actors get the burst.
+	if target.has_method("get_crime_label"):
+		_rpc_melee_impact.rpc(contact)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _rpc_melee_impact(contact: Vector3) -> void:
+	var impact := MeleeImpact.new()
+	impact.heavy = heavy_impact
+	get_tree().current_scene.add_child(impact)
+	impact.global_position = contact
 
 
 ## Adds assault guilt to a player attacker when they land a hit on another actor.

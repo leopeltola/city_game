@@ -34,6 +34,7 @@ radius = 0.067
 
 [node name="PoliceBatonEquip" type="Node3D"]
 script = ExtResource("1_baton")
+heavy_impact = true
 hit_sound = SubResource("AudioStreamRandomizer_hit")
 block_sound = SubResource("AudioStreamRandomizer_block")
 attack_sound = SubResource("AudioStreamRandomizer_swoosh")

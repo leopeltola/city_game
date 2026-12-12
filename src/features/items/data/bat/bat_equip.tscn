@@ -35,6 +35,7 @@ radius = 0.067
 
 [node name="BatEquip" type="Node3D" unique_id=1920707759]
 script = ExtResource("1_rdh1i")
+heavy_impact = true
 hit_sound = SubResource("AudioStreamRandomizer_j2mp7")
 block_sound = SubResource("AudioStreamRandomizer_042oc")
 attack_sound = SubResource("AudioStreamRandomizer_mcev4")
