@@ -75,6 +75,7 @@ func _spawn_custom_player(data: Variant) -> Node:
 
 	# Extract data from the variant passed during spawn()
 	p.player_id = data.get("player_id")
+	p.skin_color = data["skin_color"]
 	p.peer_id = data.get("peer_id")
 	p.player_name = data.get("player_name")
 
@@ -172,6 +173,7 @@ func _create_player_for(peer_id: int) -> PlayerData:
 		"player_id": player_id,
 		"peer_id": peer_id,
 		"player_name": "Player %s" % player_id,
+		"skin_color": Humanoid.random_skin_color(randi()),
 	}
 
 	# spawn() triggers the custom function on the server and notifies clients

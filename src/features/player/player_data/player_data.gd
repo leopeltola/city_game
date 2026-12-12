@@ -4,6 +4,7 @@ extends Node
 @export var player_name: String
 @export var player_id: int
 @export var peer_id: int
+var skin_color := Color.WHITE
 
 
 func _to_string() -> String:

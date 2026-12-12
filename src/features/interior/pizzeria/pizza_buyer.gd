@@ -4,6 +4,7 @@ const CASH_SFX: AudioStream = preload("res://assets/sfx/slot_machine/cash_regist
 
 
 func _ready():
+	Humanoid.apply_skin($guy/Armature/Skeleton3D, Humanoid.random_skin_color(hash(get_path())))
 	%BuyerInteractableArea.interacted.connect(_on_interacted)
 
 func _on_interacted(player_id: int) -> void:

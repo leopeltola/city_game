@@ -32,6 +32,7 @@ func _process(delta: float) -> void:
 
 	if player.player_data != null:
 		_name_label.text = player.player_data.player_name
+	_portrait.set_skin_color(player.skin_color)
 	_portrait.set_worn(player.prop_system.worn_slots)
 
 	var pointer := _preview.get_local_mouse_position()

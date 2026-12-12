@@ -44,6 +44,7 @@ func spawn_npc() -> void:
 func _spawn_func(data: Dictionary) -> Node:
 	var npc: Npc = npc_scene.instantiate()
 	npc.name = "Npc_%s" % data["id"]
+	npc.skin_color = Humanoid.random_skin_color(hash([data["outfit_seed"], "skin"]))
 	npc.position = spawn_position + (data["offset"] as Vector3)
 	var citizen := npc as Citizen
 	if citizen != null:

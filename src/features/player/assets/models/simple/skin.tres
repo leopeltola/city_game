@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b7y5jx3m6phk2"]
+
+[ext_resource type="Texture2D" uid="uid://brasah5qobxl6" path="res://src/features/player/assets/models/simple/texture/gradient_grid.png" id="1_grid"]
+
+[sub_resource type="Shader" id="Shader_skin"]
+code = "shader_type spatial;
+render_mode diffuse_toon;
+
+uniform sampler2D gradient_grid : source_color;
+instance uniform vec4 skin_color : source_color = vec4(1.0);
+
+void fragment() {
+	ALBEDO = texture(gradient_grid, UV).rgb * skin_color.rgb;
+}
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_skin")
+shader_parameter/gradient_grid = ExtResource("1_grid")

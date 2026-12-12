@@ -26,6 +26,10 @@ func _ready() -> void:
 			child.queue_free()
 
 
+func set_skin_color(tint: Color) -> void:
+	_model.skin_color = tint
+
+
 ## Dresses the model in [param worn_item_ids] (indexed by [enum PropSystem.PropSlot]).
 func set_worn(worn_item_ids: Array[int]) -> void:
 	if _model.prop_system.worn_slots != worn_item_ids:

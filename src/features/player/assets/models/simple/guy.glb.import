@@ -18551,6 +18551,11 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://src/features/player/assets/models/simple/gradient_mat.tres",
 "use_external/path": "uid://c3p84usna18pn"
+},
+"GuySkin": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://src/features/player/assets/models/simple/skin.tres",
+"use_external/path": "uid://b7y5jx3m6phk2"
 }
 }
 }

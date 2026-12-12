@@ -36,4 +36,5 @@ func _spawn_func(player_id: int):
 	var p: Player = PlayerScene.instantiate()
 	p.set_multiplayer_authority(pd.peer_id)
 	p.player_id = player_id
+	p.skin_color = pd.skin_color
 	return p

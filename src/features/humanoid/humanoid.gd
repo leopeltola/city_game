@@ -21,6 +21,15 @@ var is_local := false
 ## The local player's camera (players only). The ragdoll follows it while down.
 var camera: Camera3D = null
 
+## Transparent selects a stable tint for actors placed directly in a scene.
+@export var skin_color := Color.TRANSPARENT:
+	set(value):
+		if skin_color == value:
+			return
+		skin_color = value
+		if is_node_ready():
+			apply_skin(skeleton, value)
+
 @export_group("Hit Reaction")
 ## Speed multiplier applied while the on-hit movement debuff is active.
 @export var hit_slow_multiplier: float = 0.5
@@ -71,7 +80,23 @@ var is_ragdolled: bool:
 		return is_instance_valid(ragdoll) and ragdoll.is_ragdolled
 
 
+static func random_skin_color(color_seed: int) -> Color:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = color_seed
+	var depth := rng.randf()
+	return Color.from_hsv(rng.randf_range(0.045, 0.085), 0.42 * depth, 1.0 - 0.30 * depth)
+
+
+static func apply_skin(rig: Skeleton3D, tint: Color) -> void:
+	for part: MeshInstance3D in [rig.get_node("Body"), rig.get_node("Head")]:
+		part.set_instance_shader_parameter(&"skin_color", tint)
+
+
 func _ready() -> void:
+	if skin_color == Color.TRANSPARENT:
+		skin_color = random_skin_color(hash(get_path()))
+	apply_skin(skeleton, skin_color)
+
 	# Godot applies the MultiplayerSynchronizer spawn state before _ready. Only seed
 	# from the local transform when nothing assigned them yet (the authority actor, or
 	# a non-networked instance such as CharacterPortrait); otherwise we would clobber

@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://b6lnx0flgcaor"]
 
 [ext_resource type="Script" uid="uid://ybms3qt45poi" path="res://src/features/player/player.gd" id="1_3v8pm"]
-[ext_resource type="AudioStream" uid="uid://0isorfajdaj8" path="res://assets/sfx/jump.ogg" id="2_njwrn"]
 [ext_resource type="PackedScene" uid="uid://y457mwoct4um" path="res://src/features/interaction/interact_ray.tscn" id="4_p2vpv"]
 [ext_resource type="FontVariation" uid="uid://fir33fe3w0j3" path="res://src/features/ui/theme/font_basic.tres" id="5_rybn4"]
 [ext_resource type="PackedScene" uid="uid://dvu2t6cq0gt6r" path="res://src/features/items/player/item_inventory_ui.tscn" id="5_ti7vc"]
@@ -12,11 +11,6 @@
 [ext_resource type="Script" uid="uid://dqq1qmojxsaot" path="res://src/features/humanoid/equip_host.gd" id="12_equip"]
 [ext_resource type="Script" uid="uid://cwy8dp63xtqmg" path="res://src/features/items/player/item_dropper.gd" id="13_dropper"]
 [ext_resource type="PackedScene" path="res://src/features/items/player/camera_slot.tscn" id="14_camslot"]
-
-[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_1mqja"]
-random_pitch = 1.158962
-streams_count = 1
-stream_0/stream = ExtResource("2_njwrn")
 
 [sub_resource type="SeparationRayShape3D" id="SeparationRayShape3D_rybn4"]
 length = 0.2
@@ -48,7 +42,7 @@ outline_color = Color(0, 0, 0, 1)
 
 [node name="Player" unique_id=882128478 node_paths=PackedStringArray("equipment", "inventory") instance=ExtResource("8_hmd")]
 script = ExtResource("1_3v8pm")
-jump_sfx = SubResource("AudioStreamRandomizer_1mqja")
+jump_sfx = null
 player_id = 0
 mouse_sensitivity = 0.003
 max_stamina = 100.0
@@ -93,98 +87,27 @@ visible = true
 [node name="CollisionShape3D9" parent="." index="10" unique_id=1216377150]
 visible = true
 
-[node name="Skeleton3D" parent="Visual/guy/Armature" parent_id_path=PackedInt32Array(119801285, 911951721) index="0" unique_id=1753203889]
-bones/9/position = Vector3(-0.15388101, 0.2075868, -0.05807007)
-bones/9/rotation = Quaternion(0.09100439, 0.36922756, -0.108184904, 0.91852343)
-bones/10/position = Vector3(-0.05880459, 0.16228352, 0.08914064)
-bones/10/rotation = Quaternion(-0.15110734, -0.11844006, 0.4846303, 0.85338855)
-bones/11/rotation = Quaternion(0.09520527, -0.13634655, 0.41635513, 0.8938647)
-bones/12/position = Vector3(-0.016491761, 0.18960504, 0.00290599)
-bones/12/rotation = Quaternion(-0.13090193, -0.05546598, 0.5210634, 0.8415945)
-bones/13/rotation = Quaternion(-0.066274986, 0.014626719, 0.5432677, 0.83681184)
-bones/14/position = Vector3(-0.0659741, 0.05664499, -0.079014964)
-bones/14/rotation = Quaternion(-0.20172244, 0.13407531, 0.42793122, 0.8707507)
-bones/15/rotation = Quaternion(0.61763304, -0.05163761, 0.3373042, 0.70858234)
-bones/16/position = Vector3(-0.11620465, 0.11037251, 0.008061607)
-bones/16/rotation = Quaternion(0.72294396, -0.6840311, -0.07214441, -0.06518301)
-bones/17/position = Vector3(-0.25737208, 0.21267197, 0.19753209)
-bones/17/rotation = Quaternion(0.082967356, 0.20220295, -0.072139606, 0.9731528)
-bones/18/position = Vector3(0.04224467, 0.16214928, 0.07831633)
-bones/18/rotation = Quaternion(-0.115757115, -0.055450328, -0.54850626, 0.82623637)
-bones/19/rotation = Quaternion(-0.10620184, 0.13651165, -0.5025289, 0.84708345)
-bones/20/position = Vector3(0.037159745, 0.17279692, -0.0023789539)
-bones/20/rotation = Quaternion(-0.021936113, 0.040045865, -0.4856768, 0.87294513)
-bones/21/rotation = Quaternion(0.030132294, 0.019945253, -0.5307147, 0.8467799)
-bones/22/position = Vector3(0.056612585, 0.028398782, -0.0796109)
-bones/22/rotation = Quaternion(-0.21256122, -0.20293294, -0.6337374, 0.71555084)
-bones/23/rotation = Quaternion(0.55837584, -0.3091055, -0.25279006, 0.72716403)
-bones/24/position = Vector3(0.11620465, 0.11037255, 0.008061466)
-bones/24/rotation = Quaternion(0.72294396, 0.684031, 0.07214443, -0.06518304)
+[node name="@BoneAttachment3D@32384" type="BoneAttachment3D" parent="Visual/guy/Armature/Skeleton3D" parent_id_path=PackedInt32Array(119801285, 1225814220) index="4" unique_id=203319285]
+transform = Transform3D(-0.17773044, 0.0039778943, 0.9840712, 0.08529665, -0.996166, 0.019431917, 0.9803756, 0.08739143, 0.17670974, -0.43316364, 0.637197, 0.23583409)
+bone_name = "HandSlot.R"
+bone_idx = 24
 
-[node name="HandSlotRightAttachment" parent="Visual/guy/Armature/Skeleton3D" index="4" unique_id=203319285]
-transform = Transform3D(0.29307953, 0.8984083, -0.32705736, -0.28279757, 0.4082311, 0.86797047, 0.9133069, -0.16189344, 0.37371194, -0.1296026, 0.5672318, 0.40956402)
-
-[node name="LeftSlotRightAttachment" parent="Visual/guy/Armature/Skeleton3D" index="5" unique_id=560273133]
-transform = Transform3D(-0.3500886, -0.71471655, -0.6054901, 0.260584, -0.69519, 0.66993034, -0.89974093, 0.076754086, 0.4296217, -0.20101905, 0.70113206, 0.42998266)
+[node name="@LookAtModifier3D@32386" type="LookAtModifier3D" parent="Visual/guy/Armature/Skeleton3D" parent_id_path=PackedInt32Array(119801285, 1225814220) index="6" unique_id=1192021904]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0.00792313, 1.0593438, 3.2247233)
+target_node = NodePath(".")
+bone_name = "Head_2"
+bone = 1
 
 [node name="TorsoSlot" parent="Visual/guy/Armature/Skeleton3D/TorsoSlotBone" parent_id_path=PackedInt32Array(457456582) index="0" unique_id=102213647]
 visible = false
 
-[node name="HeadItemSlot" parent="Visual/guy/Armature/Skeleton3D/HeadItemSlotBone" parent_id_path=PackedInt32Array(1684288150) index="0" unique_id=1148831244]
-visible = false
+[node name="@BoneAttachment3D@32387" type="BoneAttachment3D" parent="Visual/guy/Armature/Skeleton3D" parent_id_path=PackedInt32Array(119801285, 1225814220) index="8" unique_id=1684288150]
+transform = Transform3D(0.99999696, -0.0024563014, -5.810362e-05, -5.456973e-12, -0.023648312, 0.99972034, -0.0024569882, -0.9997173, -0.02364824, -2.605346e-05, 1.5762098, -0.010603789)
+bone_name = "HeadItemSlot"
+bone_idx = 6
 
-[node name="HandSlotBone" parent="Visual/guy/Armature/Skeleton3D" index="9" unique_id=1432647749]
-transform = Transform3D(0.90781915, 0.17395817, 0.38157928, 0.40552014, -0.13230595, -0.9044604, -0.10685306, 0.9758246, -0.19065343, -0.2573717, 0.5420027, 0.31581354)
-
-[node name="Physical Bone Head_2" parent="Visual/guy/Armature/Skeleton3D/PhysicalBoneSimulator3D" parent_id_path=PackedInt32Array(1735936736) index="1" unique_id=1912784888]
-transform = Transform3D(0.99999696, -4.5206656e-05, 0.0024563638, 2.9018326e-09, 0.9998307, 0.018399596, -0.0024567796, -0.01839954, 0.9998277, 0, 1, 0)
-body_offset = Transform3D(1.0000001, 9.276846e-10, -2.0884909e-07, -9.313226e-10, 1, -1.8626451e-09, 2.0861626e-07, 0, 1.0000001, 0, 0, 0)
-
-[node name="Physical Bone Hand_L" parent="Visual/guy/Armature/Skeleton3D/PhysicalBoneSimulator3D" parent_id_path=PackedInt32Array(1735936736) index="2" unique_id=756653337]
-transform = Transform3D(-0.86134535, -0.23281674, -0.45153147, -0.46869117, 0.7070784, 0.52949864, 0.195992, 0.66771, -0.7181578, -0.10960789, 0.7456894, 0.38113546)
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.818182e-06, 4.3176115e-06, 0.09804324)
-body_offset = Transform3D(-0.95924705, 0.24180982, 0.14619637, 5.9604645e-07, 0.51738423, -0.8557533, -0.2825691, -0.8208787, -0.49629933, -0.014331907, 0.083898604, 0.04866314)
-
-[node name="Physical Bone Pinkie_L" parent="Visual/guy/Armature/Skeleton3D/PhysicalBoneSimulator3D" parent_id_path=PackedInt32Array(1735936736) index="3" unique_id=1367734709]
-transform = Transform3D(0.619695, 0.40270287, 0.6736531, 0.23562495, -0.91419363, 0.32974362, 0.7486381, -0.04561098, -0.66140807, -0.123461835, 0.66432583, 0.48174256)
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.54185e-08, 3.5430398e-07, 0.044611104)
-body_offset = Transform3D(1.0000004, 2.9057264e-07, -8.940697e-08, -8.940697e-08, 1.9557774e-07, -1.0000005, -3.7252903e-07, 1.0000002, 7.4505806e-08, 8.940697e-08, 0.044611126, -3.5762787e-07)
-
-[node name="Physical Bone Midfinger_L" parent="Visual/guy/Armature/Skeleton3D/PhysicalBoneSimulator3D" parent_id_path=PackedInt32Array(1735936736) index="4" unique_id=624866655]
-transform = Transform3D(0.5261132, 0.51345354, 0.6779162, 0.26745307, -0.8566108, 0.4412333, 0.80726314, -0.050827917, -0.5879989, -0.14333141, 0.74780905, 0.52052355)
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00010691476, -1.5210861e-05, 0.044612452)
-body_offset = Transform3D(1.0000004, -2.6226044e-06, -8.374453e-06, -8.314848e-06, -3.5930425e-06, -1.0000004, 2.577901e-06, 1.0000001, -3.7401915e-06, 0.00010728836, 0.044612467, 1.5377998e-05)
-
-[node name="Physical Bone Thumb_L" parent="Visual/guy/Armature/Skeleton3D/PhysicalBoneSimulator3D" parent_id_path=PackedInt32Array(1735936736) index="5" unique_id=715386643]
-transform = Transform3D(0.3371342, 0.7480917, 0.5715763, 0.64559525, -0.6255925, 0.43799642, 0.6852353, 0.22134332, -0.69387305, -0.26329038, 0.78285426, 0.42486548)
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.9391705e-08, -9.4230614e-07, 0.045477778)
-body_offset = Transform3D(1.0000005, -1.4901161e-08, -6.556511e-07, -6.854534e-07, 6.3329935e-06, -1.0000004, -1.4901161e-08, 1.0000001, 6.303191e-06, 1.1920929e-07, 0.045477793, 6.556511e-07)
-
-[node name="Physical Bone Hand_R" parent="Visual/guy/Armature/Skeleton3D/PhysicalBoneSimulator3D" parent_id_path=PackedInt32Array(1735936736) index="6" unique_id=300513579]
-transform = Transform3D(-0.7630053, -0.44274363, -0.4709575, -0.6445605, 0.57594794, 0.50281787, 0.048627578, 0.6872133, -0.72482634, -0.2111989, 0.49270698, 0.38687506)
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.833564e-07, 4.4703484e-08, 0.098039426)
-body_offset = Transform3D(-0.95924944, -0.24180359, -0.14619161, 1.527369e-07, 0.5173796, -0.8557563, 0.28256142, -0.82088363, -0.49629587, 0.014333017, 0.08389783, 0.048656464)
-
-[node name="Physical Bone Pinkie_R" parent="Visual/guy/Armature/Skeleton3D/PhysicalBoneSimulator3D" parent_id_path=PackedInt32Array(1735936736) index="7" unique_id=1293221652]
-transform = Transform3D(0.28396422, 0.44496217, -0.8493368, 0.07951009, -0.8936776, -0.44160894, -0.9555326, 0.057870284, -0.2891514, -0.12301462, 0.4865594, 0.4674341)
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.823479e-05, 3.2335488e-06, 0.044620145)
-body_offset = Transform3D(1.0000002, 3.837049e-07, 3.874302e-07, 4.4703484e-07, 4.004687e-07, -1.0000002, -3.9488077e-07, 1.0000001, 3.3341348e-07, 6.8217516e-05, 0.044620156, -3.2484531e-06)
-
-[node name="Physical Bone Midfinger_R" parent="Visual/guy/Armature/Skeleton3D/PhysicalBoneSimulator3D" parent_id_path=PackedInt32Array(1735936736) index="8" unique_id=353309338]
-transform = Transform3D(0.31025273, 0.4626961, -0.830455, 0.36928958, -0.8636165, -0.34320807, -0.8759958, -0.20019715, -0.43880814, -0.15739977, 0.5517145, 0.50041956)
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.073166e-05, 4.2852666e-06, 0.044625837)
-body_offset = Transform3D(1.0000002, 3.889203e-06, -2.1070242e-05, -2.1010637e-05, -3.8072467e-06, -1.0000004, -3.8295984e-06, 1.0000001, -3.874302e-06, 9.1671944e-05, 0.04462585, -4.1127205e-06)
-
-[node name="Physical Bone Thumb_R" parent="Visual/guy/Armature/Skeleton3D/PhysicalBoneSimulator3D" parent_id_path=PackedInt32Array(1735936736) index="9" unique_id=1553699268]
-transform = Transform3D(0.1747037, 0.39426595, -0.90223783, -0.35138062, -0.83102876, -0.43118775, -0.9197882, 0.39235896, -0.0066464017, -0.19038284, 0.65281683, 0.3529549)
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1123278e-06, 1.3724826e-07, 0.045478284)
-body_offset = Transform3D(1.0000001, -3.5762787e-07, -7.352792e-07, -7.18981e-07, 2.9057264e-07, -1.0000004, 3.5762787e-07, 1.0000001, 2.5867485e-07, 2.1457672e-06, 0.0454783, -1.4901161e-07)
-
-[node name="RightItemSlot" parent="." index="14" unique_id=119476001]
-transform = Transform3D(-0.2930796, 0.32705736, 0.8984083, -0.28279757, 0.86797047, -0.40823114, -0.9133069, -0.37371197, -0.1618935, 0.12960257, 0.5672318, -0.40956402)
-
-[node name="LeftItemSlot" parent="." index="15" unique_id=750678496]
-transform = Transform3D(0.3500887, 0.60548997, -0.71471655, 0.260584, 0.6699304, 0.69519, 0.8997409, -0.42962176, 0.07675417, 0.201019, 0.70113206, -0.4299827)
+[node name="@PhysicalBoneSimulator3D@32389" type="PhysicalBoneSimulator3D" parent="Visual/guy/Armature/Skeleton3D" parent_id_path=PackedInt32Array(119801285, 1225814220) index="10" unique_id=1735936736]
+unique_name_in_owner = true
 
 [node name="PlayerSynchronizer" type="MultiplayerSynchronizer" parent="." index="22" unique_id=1903866197]
 replication_config = SubResource("SceneReplicationConfig_3v8pm")
