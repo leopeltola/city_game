@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/features/missions/props/mission_board.tscn" id="1_board"]
+[ext_resource type="Script" path="res://src/features/missions/mafia/board.gd" id="2_script"]
+
+[node name="MafiaBoard" instance=ExtResource("1_board")]
+script = ExtResource("2_script")

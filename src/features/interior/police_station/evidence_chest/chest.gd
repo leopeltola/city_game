@@ -35,6 +35,7 @@ func deposit(ids: Array[int]) -> void:
 		if _items.size() == CAPACITY:
 			ItemManager.destroy_item(_items.pop_front())
 		_items.append(id)
+		ItemManager.mark_police_evidence(id)
 	if not ids.is_empty():
 		_publish(_items.is_empty())
 

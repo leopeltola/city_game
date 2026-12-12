@@ -145,10 +145,10 @@ func _on_pose_ready() -> void:
 		return
 	var h := _owner
 	if not _rising:
-		_root_pos = _bone_position("Root")
+		_root_pos = bone_position("Root")
 		_follow_root_bone(_root_pos)
 	if h.is_local and is_instance_valid(h.camera):
-		h.camera.global_position = _bone_position("Head_2")
+		h.camera.global_position = bone_position("Head_2")
 
 
 ## Ends the flop and starts the rise. The origin already sits on the body (it has tracked
@@ -254,7 +254,7 @@ func _restore_camera() -> void:
 
 
 ## World-space position of a named rig bone, used to track the ragdoll's head/root.
-func _bone_position(bone_name: StringName) -> Vector3:
+func bone_position(bone_name: StringName) -> Vector3:
 	var h := _owner
 	if not is_instance_valid(h.skeleton):
 		return h.global_position

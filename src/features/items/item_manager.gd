@@ -18,6 +18,7 @@ signal item_destroyed(item_id: int)
 
 
 const _item_types: Dictionary[StringName, ItemType] = {
+	"job_copy": preload("res://src/features/items/data/job_copy/job_copy.tres"),
 	"lock_pick_set": preload("res://src/features/items/data/lock_picking/lock_pick_set/lock_pick_set.tres"),
 	"saxophone": preload("res://src/features/items/data/saxophone/saxophone.tres"),
 	"drum_sticks": preload("res://src/features/items/data/drum_sticks/drum_sticks.tres"),
@@ -204,6 +205,13 @@ func get_item_value(item_id: int) -> int:
 	return get_item_type(type_name).base_value
 
 
+## Provenance is server-owned and independent of the item's editable type schema.
+func mark_police_evidence(item_id: int) -> void:
+	assert(Net.is_server)
+	if _items.has(item_id):
+		_rpc_apply_item_data.rpc(item_id, &"was_in_evidence", true)
+
+
 ## Requests an update to an item's data.
 ##[br][br]
 ## Can be called on both server and client. When called on client, execution does not happen immediately. 
@@ -226,7 +234,7 @@ func _rpc_request_modify_item_data(item_id: int, key: StringName, value: Variant
 	_rpc_apply_item_data.rpc(item_id, key, value)
 
 
-@rpc("any_peer", "call_local", "reliable")
+@rpc("authority", "call_local", "reliable")
 func _rpc_apply_item_data(item_id: int, key: StringName, value: Variant) -> void:
 	var item_data: Dictionary = _items.get(item_id)
 	if not item_data:

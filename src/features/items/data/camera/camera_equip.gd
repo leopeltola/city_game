@@ -135,6 +135,7 @@ func _capture_photo() -> void:
 	await get_tree().create_timer(CAPTURE_DELAY).timeout
 	if not is_instance_valid(self) or not is_inside_tree():
 		return
+	var subject := _photographed_player()
 	%SubViewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -149,24 +150,24 @@ func _capture_photo() -> void:
 	if webp.is_empty():
 		_capturing = false
 		return
-	_request_photo_item(webp, _photographed_player())
+	_request_photo_item(webp, subject)
 
 
 func _request_photo_item(webp: PackedByteArray, subject: Dictionary) -> void:
 	var photo_id := ImageManager.register_image(webp)
 	if multiplayer.has_multiplayer_peer() and not multiplayer.is_server():
-		_rpc_request_photo_item.rpc(photo_id, subject.player_id, subject.identifiability)
+		_rpc_request_photo_item.rpc(photo_id, subject.player_id, subject.identifiability, subject.ragdolled)
 	else:
-		_create_photo_item_local(photo_id, subject.player_id, subject.identifiability)
+		_create_photo_item_local(photo_id, subject.player_id, subject.identifiability, subject.ragdolled)
 
 
 ## Finds the player this photo best identifies: the in-frustum candidate with the
-## highest score from body raycasts and distance. Returns { player_id, identifiability }
-## with player_id 0 when nobody is clearly captured.
+## highest score from body raycasts and distance. Snapshot their pose at the
+## shutter, since they may stand up during image transfer.
 func _photographed_player() -> Dictionary:
 	var space := get_world_3d().direct_space_state
 	var origin := _photo_camera.global_position
-	var best := { "player_id": 0, "identifiability": 0 }
+	var best := { "player_id": 0, "identifiability": 0, "ragdolled": false }
 
 	for target: Player in PlayerManager.get_player_nodes():
 		if target == player or not is_instance_valid(target):
@@ -174,23 +175,36 @@ func _photographed_player() -> Dictionary:
 		# Players held in a jail cell cannot be photographed for identification.
 		if _is_jailed(target.player_id):
 			continue
-		var chest: Vector3 = target.global_position + Vector3(0.0, 1.25, 0.0)
+		var points := _body_points(target)
+		var chest := points[1]
 		if not _photo_camera.is_position_in_frustum(chest):
 			continue
 
 		var visible_weight := 0.0
 		var total_weight := 0.0
-		for sample: Dictionary in BODY_SAMPLES:
+		for i in BODY_SAMPLES.size():
+			var sample := BODY_SAMPLES[i]
 			total_weight += sample.weight
-			if _sample_visible(space, origin, target, target.global_position + sample.offset):
+			if _sample_visible(space, origin, target, points[i]):
 				visible_weight += sample.weight
 
 		var distance_factor := clampf(1.0 - origin.distance_to(chest) / MAX_IDENT_DISTANCE, 0.0, 1.0)
 		var identifiability := clampi(int(roundf(200.0 * visible_weight / total_weight * distance_factor)), 0, 100)
 		if identifiability > best.identifiability:
-			best = { "player_id": target.player_id, "identifiability": identifiability }
+			best = { "player_id": target.player_id, "identifiability": identifiability, "ragdolled": target.is_ragdolled }
 
 	return best
+
+
+func _body_points(target: Player) -> Array[Vector3]:
+	if target.is_ragdolled:
+		var head := target.ragdoll.bone_position("Head_2")
+		var hips := target.ragdoll.bone_position("Root")
+		return [head, hips.lerp(head, 0.5), hips]
+	var points: Array[Vector3] = []
+	for sample in BODY_SAMPLES:
+		points.append(target.global_position + sample.offset)
+	return points
 
 
 ## True while [param player_id] is inside a jail cell.
@@ -205,20 +219,26 @@ func _is_jailed(player_id: int) -> bool:
 ## True when a ray from the camera reaches [target_point] on [target] without being
 ## blocked by the environment or another body.
 func _sample_visible(space: PhysicsDirectSpaceState3D, origin: Vector3, target: Player, target_point: Vector3) -> bool:
-	var query := PhysicsRayQueryParameters3D.create(origin, target_point, RAY_MASK)
+	var mask := RAY_MASK
+	if target.is_ragdolled:
+		mask |= 1 << (ActorRagdoll.RAGDOLL_LAYER - 1)
+	var query := PhysicsRayQueryParameters3D.create(origin, target_point, mask)
 	query.exclude = [player.get_rid()]
 	var hit := space.intersect_ray(query)
-	return not hit.is_empty() and hit["collider"] == target
+	if hit.is_empty():
+		return false
+	var body: Node = hit["collider"]
+	return body == target or (body is PhysicalBone3D and target.is_ancestor_of(body))
 
 
 ## Server-only: creates the photo item for the requesting client and returns its id.
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_request_photo_item(photo_id: int, subject_player_id: int, identifiability: int) -> void:
+func _rpc_request_photo_item(photo_id: int, subject_player_id: int, identifiability: int, down: bool) -> void:
 	if not multiplayer.is_server():
 		return
 	if not ImageManager.has_image(photo_id):
 		return
-	var item_id = ItemManager.create_item_of_type("photo", _build_photo_instance_data(photo_id, subject_player_id, identifiability))
+	var item_id = ItemManager.create_item_of_type("photo", _build_photo_instance_data(photo_id, subject_player_id, identifiability, down))
 	if item_id == null:
 		return
 	_rpc_photo_item_created.rpc_id(multiplayer.get_remote_sender_id(), item_id)
@@ -232,16 +252,16 @@ func _rpc_photo_item_created(item_id: int) -> void:
 	_give_photo_item(item_id)
 
 
-func _create_photo_item_local(photo_id: int, subject_player_id: int, identifiability: int) -> void:
+func _create_photo_item_local(photo_id: int, subject_player_id: int, identifiability: int, down: bool) -> void:
 	_capturing = false
-	var item_id = ItemManager.create_item_of_type("photo", _build_photo_instance_data(photo_id, subject_player_id, identifiability))
+	var item_id = ItemManager.create_item_of_type("photo", _build_photo_instance_data(photo_id, subject_player_id, identifiability, down))
 	if item_id != null:
 		_give_photo_item(item_id)
 
 
 ## Builds a photo's replicated instance data. Server-side: snapshots the subject's active
 ## guilt per crime so accepting one photo can invalidate just those crimes in others.
-func _build_photo_instance_data(photo_id: int, subject_player_id: int, identifiability: int) -> Dictionary:
+func _build_photo_instance_data(photo_id: int, subject_player_id: int, identifiability: int, down: bool) -> Dictionary:
 	var entries := CrimeManager.get_guilt_entries(subject_player_id)
 	var guilt := 0
 	for amount: int in entries.values():
@@ -249,6 +269,7 @@ func _build_photo_instance_data(photo_id: int, subject_player_id: int, identifia
 	return {
 		&"photo_id": photo_id,
 		&"subject_player_id": subject_player_id,
+		&"subject_ragdolled": down and subject_player_id > 0,
 		&"guilt": guilt,
 		&"guilt_entries": entries,
 		&"identifiability": identifiability,

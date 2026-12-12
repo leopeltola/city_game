@@ -245,6 +245,11 @@ func _rpc_get_hit(
 	velocity += force
 	_apply_hit_slow(damage)
 	_on_hit_received(damage, attacker_id)
+	if Net.is_server and attacker_id > 0:
+		var attacker: PlayerData = PlayerManager.get_player_by_id(attacker_id)
+		var sender := multiplayer.get_remote_sender_id()
+		if attacker != null and sender in [1, attacker.peer_id]:
+			PlayerManager.player_landed_hit.emit(attacker_id, self, ragdoll and not is_ragdolled)
 
 	# A ragdoll hit restarts the flop even mid-ragdoll: the body is lying there and must
 	# react, not slide along the floor. A non-ragdoll hit only adds knockback (already

@@ -15,6 +15,7 @@ instance_data = Dictionary[StringName, Variant]({
 &"guilt_entries": {},
 &"identifiability": 0,
 &"photo_id": -1,
+&"subject_ragdolled": false,
 &"subject_player_id": 0
 })
 metadata/_custom_type_script = "uid://1v4ix87tn325"

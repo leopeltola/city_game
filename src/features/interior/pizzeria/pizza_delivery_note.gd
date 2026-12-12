@@ -16,16 +16,16 @@ func _ready() -> void:
 
 
 func get_prompt(player_id: int) -> String:
-	var order := "%s · €%d" % [String(destination).capitalize(), reward]
 	var player := PlayerManager.get_player_node_by_id(player_id)
 	if get_claimable_box_id(player) != -1:
-		return "Attach order for %s" % order
+		return "Attach order"
 	if player != null and player.has_item_of_type_equipped(&"pizza_box"):
 		var box_id := player.get_equipped_item().item_id
 		var assigned: StringName = ItemManager.get_item_data(box_id, &"location", &"")
 		if assigned != &"":
-			return "This box is for %s" % String(assigned).capitalize()
-	return "%s · Hold a boxed pizza" % order
+			return "Already assigned"
+		return "Empty box"
+	return "Need a boxed pizza"
 
 
 func can_interact(player_id: int) -> bool:

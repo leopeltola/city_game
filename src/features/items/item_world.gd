@@ -14,6 +14,7 @@ const NPC_OWNER_ID := -1
 
 ## How long the original owner's pickup is protected after the item enters the world.
 const OWNERSHIP_GRACE_S := 15.0
+const PICKUP_MARGIN := 0.015
 
 ## Scale multiplier the visual starts at when a world item pops into being.
 const SPAWN_INTRO_SCALE := 0.35
@@ -42,7 +43,9 @@ func _ready() -> void:
 	interaction_area.interacted.connect(_on_interacted)
 
 	# Toggle collision layers
-	set_collision_layer_value(3, true) # mark as interaction
+	# Only the area should answer the interaction ray, even on grazing hits.
+	set_collision_layer_value(3, false)
+	_cover_body_with_pickup_area()
 	set_collision_layer_value(4, true) # mark as item
 	set_collision_mask_value(1, true) # col with environment
 	set_collision_mask_value(4, true) # col with items
@@ -55,6 +58,36 @@ func _ready() -> void:
 		apply_central_impulse(launch_force)
 
 	_play_spawn_intro()
+
+
+## Keep custom pickup volumes (e.g. the bottles above a crate), but guarantee
+## clearance around each rigid shape. Shared scene resources stay untouched.
+func _cover_body_with_pickup_area() -> void:
+	for child in get_children():
+		var body := child as CollisionShape3D
+		if not body or body.disabled or not body.shape:
+			continue
+		var shape := body.shape.duplicate() as Shape3D
+		if shape is BoxShape3D:
+			shape.size += Vector3.ONE * (2 * PICKUP_MARGIN)
+		elif shape is SphereShape3D:
+			shape.radius += PICKUP_MARGIN
+		elif shape is CapsuleShape3D or shape is CylinderShape3D:
+			shape.height += 2 * PICKUP_MARGIN
+			shape.radius += PICKUP_MARGIN
+		else:
+			continue
+		var local := interaction_area.transform.affine_inverse() * body.transform
+		var pickup: CollisionShape3D
+		for existing in interaction_area.get_children():
+			if existing is CollisionShape3D and existing.shape == body.shape and existing.transform.is_equal_approx(local):
+				pickup = existing
+				break
+		if not pickup:
+			pickup = CollisionShape3D.new()
+			pickup.transform = local
+			interaction_area.add_child(pickup)
+		pickup.shape = shape
 
 
 ## Pops the visual into being: starts small and overshoots back to full scale. Only the

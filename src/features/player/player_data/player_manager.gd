@@ -3,6 +3,8 @@ extends Node
 
 signal player_added(player_data: PlayerData)
 signal player_left(player_data: PlayerData)
+## Server-side, once per resolved hit by a player, including zero-damage hits.
+signal player_landed_hit(attacker_id: int, target: Humanoid, knocked_down: bool)
 
 const PlayerDataScene := preload("res://src/features/player/player_data/player_data.tscn")
 

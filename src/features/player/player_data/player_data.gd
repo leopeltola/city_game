@@ -1,7 +1,12 @@
 class_name PlayerData
 extends Node
 
-@export var player_name: String
+signal player_name_changed(value: String)
+
+@export var player_name: String:
+	set(value):
+		player_name = value
+		player_name_changed.emit(value)
 @export var player_id: int
 @export var peer_id: int
 var skin_color := Color.WHITE

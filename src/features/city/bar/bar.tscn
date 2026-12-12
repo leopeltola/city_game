@@ -4,8 +4,13 @@
 [ext_resource type="PackedScene" uid="uid://c8y3bh4fyindx" path="res://src/features/interior/pizzeria/pizzeria_table.glb" id="2_gt6d8"]
 [ext_resource type="PackedScene" uid="uid://mgl58jvmmt3r" path="res://src/features/interior/pizzeria/pizzeria_chair.glb" id="3_4tl63"]
 [ext_resource type="PackedScene" path="res://src/features/npc/bounty_fixer/bounty_fixer.tscn" id="4_fixer"]
+[ext_resource type="PackedScene" path="res://src/features/missions/mafia/board.tscn" id="5_jobs"]
+[ext_resource type="PackedScene" uid="uid://ckgeoe73p27cl" path="res://src/features/interior/pizzeria/pizzeria_sofa.glb" id="6_joml0"]
 
 [node name="Bar" type="Node3D" unique_id=362981334]
+
+[node name="MafiaBoard" parent="." unique_id=1223656872 instance=ExtResource("5_jobs")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.94, 0.30642456, -1.65)
 
 [node name="bar" parent="." unique_id=1393936822 instance=ExtResource("1_bf8fi")]
 
@@ -19,22 +24,43 @@ transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -3, 
 transform = Transform3D(1, 0, -1.7484555e-07, 0, 1, 0, 1.7484555e-07, 0, 1, -3, 0, 1)
 
 [node name="pizzeria_table2" parent="." unique_id=977461866 instance=ExtResource("2_gt6d8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.679812, 0, 3.2361934)
+
+[node name="pizzeria_table3" parent="." unique_id=217024064 instance=ExtResource("2_gt6d8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.679812, 0, 1.755954)
 
 [node name="pizzeria_chair3" parent="." unique_id=1245366563 instance=ExtResource("3_4tl63")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 3, 0, 2)
+transform = Transform3D(0.0067997766, 0, 0.9999769, 0, 1, 0, -0.9999769, 0, 0.0067997766, 1.9209256, 0, 1.7688217)
+
+[node name="pizzeria_table4" parent="." unique_id=1274189644 instance=ExtResource("2_gt6d8")]
+transform = Transform3D(-0.6743472, 0, 0.7384144, 0, 1, 0, -0.7384144, 0, -0.6743472, 0.91049874, 0, -7.171315)
+
+[node name="pizzeria_table5" parent="." unique_id=306012577 instance=ExtResource("2_gt6d8")]
+transform = Transform3D(-0.6743472, 0, 0.7384144, 0, 1, 0, -0.7384144, 0, -0.6743472, 3.1545196, -2.3841858e-07, -7.233731)
+
+[node name="pizzeria_chair5" parent="." unique_id=559860289 instance=ExtResource("3_4tl63")]
+transform = Transform3D(-0.4432891, 0, -0.89637864, 0, 1, 0, 0.89637864, 0, -0.4432891, 1.8193822, 0, -6.926274)
+
+[node name="pizzeria_chair8" parent="." unique_id=171780991 instance=ExtResource("3_4tl63")]
+transform = Transform3D(-0.9563948, 0, -0.2920771, 0, 1, 0, 0.2920771, 0, -0.9563948, 0.89692426, 0, -6.2321935)
+
+[node name="pizzeria_chair6" parent="." unique_id=1034052799 instance=ExtResource("3_4tl63")]
+transform = Transform3D(0.8271494, 0, -0.56198204, 0, 1, 0, 0.56198204, 0, 0.8271494, 3.443212, 0, -3.373762)
+
+[node name="pizzeria_chair7" parent="." unique_id=1474241569 instance=ExtResource("3_4tl63")]
+transform = Transform3D(-0.71165067, 0, -0.70253354, 0, 1, 0, 0.70253354, 0, -0.71165067, 3.397746, 0, -6.349015)
 
 [node name="pizzeria_chair4" parent="." unique_id=2116805850 instance=ExtResource("3_4tl63")]
-transform = Transform3D(1, 0, -1.7484555e-07, 0, 1, 0, 1.7484555e-07, 0, 1, 3, 0, 0)
+transform = Transform3D(-0.05821855, 0, 0.99830383, 0, 1, 0, -0.99830383, 0, -0.05821855, 1.876695, -1.1920929e-07, 3.4182239)
 
 [node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=185353321]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -1)
 light_color = Color(1, 1, 0.9882353, 1)
 
 [node name="OmniLight3D2" type="OmniLight3D" parent="." unique_id=788721220]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2, -7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.168056, 2.2044864, -6.517512)
 light_color = Color(1, 1, 0.9882353, 1)
-omni_range = 3.0
+omni_range = 3.07
 
 [node name="BountyFixer" parent="." unique_id=1124530985 instance=ExtResource("4_fixer")]
 transform = Transform3D(-0.63990927, 0, -0.76845044, 0, 1, 0, 0.76845044, 0, -0.63990927, -2.7114446, 0, -1.1359379)
@@ -45,3 +71,27 @@ network_sync_interval = 0.1
 ragdoll_sync_interval = 0.03333333333333333
 interest_radius = 60.0
 interest_hysteresis = 15.0
+
+[node name="pizzeria_sofa" parent="." unique_id=872021551 instance=ExtResource("6_joml0")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.0105114, 0, 3.0460157)
+
+[node name="pizzeria_sofa2" parent="." unique_id=1435479522 instance=ExtResource("6_joml0")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.011, 0, 1.046)
+
+[node name="pizzeria_sofa3" parent="." unique_id=810675187 instance=ExtResource("6_joml0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0022888, 0, -8.988281)
+
+[node name="pizzeria_sofa4" parent="." unique_id=1750291504 instance=ExtResource("6_joml0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0022888, 0, -8.988281)
+
+[node name="pizzeria_sofa5" parent="." unique_id=907593484 instance=ExtResource("6_joml0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9977112, 0, -8.988281)
+
+[node name="pizzeria_sofa6" parent="." unique_id=218725359 instance=ExtResource("6_joml0")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.9977112, 0, -6.9882813)
+
+[node name="pizzeria_sofa8" parent="." unique_id=1665267541 instance=ExtResource("6_joml0")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.9977112, 0, -8.988281)
+
+[node name="pizzeria_sofa7" parent="." unique_id=1329709970 instance=ExtResource("6_joml0")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.9977112, 0, -4.9882813)
