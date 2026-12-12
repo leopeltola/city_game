@@ -81,6 +81,9 @@ extends Vehicle
 @export var right_self_duration: float = 2.0
 
 @onready var _runner_detector: ShapeCast3D = %RunnerDetector
+@onready var _motor: AudioStreamPlayer3D = $Motor
+
+var _motor_speed := 0.0
 
 var _target_yaw := 0.0
 var _self_righting := false
@@ -129,6 +132,30 @@ func _physics_process(delta: float) -> void:
 		_apply_controls(delta)
 		_check_run_overs(delta)
 	super(delta)
+	_update_motor_audio(delta)
+
+
+func _update_motor_audio(delta: float) -> void:
+	var speed := _horizontal_speed() if has_rider else 0.0
+	if speed < 0.15 and not _motor.playing:
+		_motor_speed = 0.0
+		return
+
+	# The gap between actual and smoothed speed gives the motor a lift under load.
+	_motor_speed = lerpf(_motor_speed, speed, 1.0 - exp(-7.0 * delta))
+	var load := clampf((speed - _motor_speed) / 1.5, 0.0, 1.0)
+	var rpm := clampf(_motor_speed / max_speed, 0.0, 1.0)
+	var pitch := 0.75 + 0.62 * sqrt(rpm) + 0.06 * load
+	var gain := smoothstep(0.15, 1.2, speed) * db_to_linear(-19.0 + 5.0 * rpm + 4.0 * load)
+	var volume := lerpf(_motor.volume_linear, gain, 1.0 - exp(-16.0 * delta))
+	if volume < 0.001 and gain == 0.0:
+		_motor.stop()
+		return
+	_motor.volume_linear = volume
+	_motor.pitch_scale = lerpf(_motor.pitch_scale, pitch, 1.0 - exp(-18.0 * delta))
+	if not _motor.playing:
+		_motor.pitch_scale = pitch
+		_motor.play()
 
 
 # Detects a hard collision with a wall (a contact whose normal is close to horizontal)
