@@ -65,8 +65,11 @@ extends Vehicle
 @export_group("Feedback")
 ## Played to every peer where the scooter knocks someone over.
 @export var run_over_sfx: AudioStream = preload("res://assets/sfx/punch_1.ogg")
-## Played to every peer when a wall impact throws the rider off.
+## Played to every peer when a crash throws the rider off.
 @export var crash_sfx: AudioStream = preload("res://assets/sfx/kenney_impacts/impactMetal_medium_000.ogg")
+@export var heavy_crash_sfx: AudioStream = preload("res://assets/sfx/kenney_impacts/impactMetal_heavy_002.ogg")
+
+const CrashBurst := preload("res://src/features/vehicles/electric_scooter/crash_burst.gd")
 
 @export_group("Flipping")
 ## Tilt past which the scooter counts as flipped and rights itself on interaction.
@@ -125,8 +128,6 @@ func _physics_process(delta: float) -> void:
 		_has_pending_crash = false
 		var throw_velocity := _pending_crash_velocity
 		_pending_crash_velocity = Vector3.ZERO
-		if crash_sfx:
-			Audio.play_sfx_3d(crash_sfx, global_position, -3.0, 30.0, true)
 		_crash(throw_velocity)
 	else:
 		_apply_controls(delta)
@@ -295,6 +296,10 @@ func _check_run_overs(delta: float) -> void:
 			continue
 		_recent_run_overs[target_id] = now
 		_run_over(target, rider, speed)
+		# Only the controlling peer runs this sweep. Stop resolving the pass on ejection.
+		if randf() < 0.5:
+			_crash(Vector3(linear_velocity.x, 0.0, linear_velocity.z))
+			break
 
 	_prune_run_overs(now, cooldown_ms)
 
@@ -424,7 +429,41 @@ func _crash(throw_velocity: Vector3) -> void:
 	if rider == null or rider.is_ragdolled:
 		return
 	_crash_cooldown = 0.5
-	_throw_rider(0.0, throw_velocity * crash_force_scale, true)
+	var speed := throw_velocity.length()
+	var severity := clampf(speed / max_speed, 0.0, 1.0)
+	_rpc_crash_feedback.rpc(global_position + Vector3.UP * 0.45, severity)
+	# A stationary tip still dismounts the rider without spilling inventory.
+	if speed >= run_over_min_speed:
+		var count := 3 if severity >= 0.8 else (2 if severity >= 0.5 else 1)
+		_scatter_items(rider, count, throw_velocity)
+	var launch := throw_velocity * crash_force_scale
+	launch.y += 4.0 * severity
+	_throw_rider(0.0, launch, true)
+
+
+func _scatter_items(rider: Player, count: int, momentum: Vector3) -> void:
+	var inventory := rider.inventory
+	if not is_instance_valid(inventory) or not inventory.is_multiplayer_authority():
+		return
+	var origin := rider.global_position + Vector3.UP
+	var drift := Vector3(momentum.x, 0.0, momentum.z) * 0.25
+	var angle := randf_range(0.0, TAU)
+	for i in count:
+		var outward := Vector3.RIGHT.rotated(Vector3.UP, angle + TAU * i / count)
+		var force := drift + outward * randf_range(3.0, 6.0) + Vector3.UP * randf_range(3.0, 5.0)
+		if inventory.drop_random_item(origin + outward * 0.18, force, rider.player_id) == -1:
+			break
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _rpc_crash_feedback(point: Vector3, severity: float) -> void:
+	var sound := heavy_crash_sfx if severity >= 0.8 and heavy_crash_sfx else crash_sfx
+	Audio.play_sfx_3d(sound, point, lerpf(-8.0, 0.0, severity), 30.0)
+	var burst := CrashBurst.new()
+	burst.severity = severity
+	burst.top_level = true
+	burst.position = point
+	get_tree().current_scene.add_child(burst)
 
 
 # Any peer may ask for the hop; only the controller applies it.
