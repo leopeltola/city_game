@@ -393,24 +393,16 @@ func remove_item(item_id: int) -> bool:
 	return false
 
 
-## Removes and destroys every inventory item and every worn prop. Used when the police
-## confiscate a player's belongings. [br][br]
-## Authority-only.
-func confiscate_all() -> void:
-	assert(is_multiplayer_authority(), "confiscate_all is authority-only")
-
+## Detach only the items selected by the server at arrest time.
+func confiscate(ids: Array[int]) -> void:
+	assert(is_multiplayer_authority())
 	if player != null and player.prop_system != null:
 		for slot in range(PropSystem.PropSlot.NONE + 1, PropSystem.PropSlot.COUNT):
-			var worn_id: int = player.prop_system.unwear(slot)
-			if worn_id != -1:
-				ItemManager.destroy_item(worn_id)
-
+			if player.prop_system.get_worn_item_id(slot) in ids:
+				player.prop_system.unwear(slot)
 	for i in item_slots.size():
-		var item_id := item_slots[i]
-		if item_id == -1:
-			continue
-		_set_item(i, -1)
-		ItemManager.destroy_item(item_id)
+		if item_slots[i] in ids:
+			_set_item(i, -1)
 
 
 ## Removes and returns the item ID currently held in the active slot, or -1 if empty.

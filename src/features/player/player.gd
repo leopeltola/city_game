@@ -240,11 +240,11 @@ func _rpc_force_position(pos: Vector3) -> void:
 	network_position = pos
 
 
-## Clears and destroys the player's inventory and worn props. Runs on the owning client.
+## The server handles storage and destruction after requesting removal.
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_confiscate() -> void:
-	if is_instance_valid(inventory):
-		(inventory as PlayerInventory).confiscate_all()
+func _rpc_confiscate(ids: Array[int]) -> void:
+	if multiplayer.get_remote_sender_id() == 1 and is_instance_valid(inventory):
+		(inventory as PlayerInventory).confiscate(ids)
 
 
 ## Knocks a random inventory item out of the player: spawned 1m above them with a

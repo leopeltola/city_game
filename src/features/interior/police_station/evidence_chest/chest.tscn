@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/interior/police_station/evidence_chest/chest.gd" id="1"]
+[ext_resource type="PackedScene" path="res://src/features/interior/police_station/evidence_chest/case.glb" id="2"]
+[ext_resource type="PackedScene" path="res://src/features/interior/police_station/evidence_chest/lid.glb" id="3"]
+[ext_resource type="Script" path="res://src/features/interaction/interactable.gd" id="4"]
+
+[sub_resource type="BoxShape3D" id="body"]
+size = Vector3(1.52, 0.75, 0.87)
+
+[sub_resource type="BoxShape3D" id="use"]
+size = Vector3(1.62, 1, 1)
+
+[sub_resource type="BoxShape3D" id="lid"]
+size = Vector3(1.55, 0.22, 0.9)
+
+[node name="EvidenceChest" type="Area3D" groups=["evidence_chest"]]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("1")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("use")
+
+[node name="Case" parent="." instance=ExtResource("2")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.375, 0)
+shape = SubResource("body")
+
+[node name="Hinge" type="Node3D" parent="."]
+position = Vector3(0, 0.765, -0.43)
+
+[node name="Lid" parent="Hinge" instance=ExtResource("3")]
+
+[node name="Close" type="Area3D" parent="Hinge"]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("4")
+prompt = "Close"
+
+[node name="Shape" type="CollisionShape3D" parent="Hinge/Close"]
+position = Vector3(0, 0.1, 0.43)
+shape = SubResource("lid")
+
+[node name="Contents" type="Node3D" parent="Hinge"]

@@ -366,33 +366,36 @@ func _confiscate(player_id: int) -> void:
 	if player == null:
 		return
 
-	var total := _inventory_value(player.inventory) + _worn_value(player.prop_system)
+	var pd: PlayerData = PlayerManager.get_player_by_id(player_id)
+	if pd == null:
+		return
+
+	var ids: Array[int] = []
+	if player.inventory:
+		ids.append_array(player.inventory.get_item_ids())
+	if player.prop_system:
+		ids.append_array(player.prop_system.get_worn_item_ids())
+	if ids.is_empty():
+		return
+
+	var total := 0
+	for item_id in ids:
+		total += ItemManager.get_item_value(item_id)
 	if total > 0:
 		set_bounty(player_id, maxi(get_player_bounty(player_id) - total, 0))
 
-	var pd: PlayerData = PlayerManager.get_player_by_id(player_id)
-	if pd != null:
-		player._rpc_confiscate.rpc_id(pd.peer_id)
+	if pd.peer_id == 1:
+		player.inventory.confiscate(ids)
+	else:
+		player._rpc_confiscate.rpc_id(pd.peer_id, ids)
 
-
-## Total value of every item in [param inventory].
-func _inventory_value(inventory: PlayerInventory) -> int:
-	if inventory == null:
-		return 0
-	var total := 0
-	for item_id in inventory.get_item_ids():
-		total += ItemManager.get_item_value(item_id)
-	return total
-
-
-## Total value of every prop worn on the actor.
-func _worn_value(prop_system: PropSystem) -> int:
-	if prop_system == null:
-		return 0
-	var total := 0
-	for item_id in prop_system.get_worn_item_ids():
-		total += ItemManager.get_item_value(item_id)
-	return total
+	var chest := get_tree().get_first_node_in_group("evidence_chest")
+	if chest:
+		chest.deposit(ids)
+	else:
+		# Maps without a police station have no place to keep evidence.
+		for item_id in ids:
+			ItemManager.destroy_item(item_id)
 
 
 @rpc("any_peer", "call_remote", "reliable")

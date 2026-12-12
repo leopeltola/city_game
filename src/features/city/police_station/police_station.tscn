@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://dntxffruu7h41"]
 
+[ext_resource type="PackedScene" path="res://src/features/interior/police_station/evidence_chest/chest.tscn" id="chest"]
 [ext_resource type="PackedScene" uid="uid://c7fr5m1c71jvr" path="res://src/features/city/police_station/assets/models/jail_building.glb" id="1_symtt"]
 [ext_resource type="PackedScene" uid="uid://e35tnfbwa7wj" path="res://src/features/interior/police_station/jail_door/jail_door.tscn" id="2_wqums"]
 [ext_resource type="PackedScene" uid="uid://dfuyn5jwkycll" path="res://src/features/interior/police_station/jail_bed.glb" id="3_v74a3"]
@@ -130,6 +131,9 @@ location_name = &"police station"
 [node name="CollisionShape3D" parent="PizzaDelivery" index="0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2899933, 0.91419387, -0.10140991)
 shape = SubResource("BoxShape3D_yfc4j")
+
+[node name="EvidenceChest" parent="." instance=ExtResource("chest")]
+position = Vector3(2, 1, 2.98)
 
 [editable path="ReportDesk"]
 [editable path="PizzaDelivery"]
