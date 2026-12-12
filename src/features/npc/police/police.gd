@@ -24,8 +24,24 @@ var _baton: MeleeEquip = null
 ## Whether the officer is currently carrying a jail key (shown on the belt).
 var has_key := true
 var _key_renew_timer := 0.0
+var _leader: Player
+var _follow_remaining := 0.0
+
+@onready var _follow_request: Interactable = %FollowRequest
 
 @onready var _belt_key: Node3D = %BeltJailkey
+
+
+func _enter_tree() -> void:
+	# Include availability when a peer first comes within replication range.
+	var sync: MultiplayerSynchronizer = $MultiplayerSynchronizer
+	var config: SceneReplicationConfig = sync.replication_config.duplicate()
+	var path := ^"FollowRequest:active"
+	if not config.has_property(path):
+		config.add_property(path)
+		config.property_set_spawn(path, true)
+		config.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
+		sync.replication_config = config
 
 
 func _ready() -> void:
@@ -68,7 +84,38 @@ func _on_hit_received(damage: float, attacker_id: int = 0) -> void:
 	CrimeManager.notify_crime(attacker_id, "Assaulted an officer")
 
 
+func start_following(player: Player) -> void:
+	if not Net.is_server or _state not in [State.IDLE, State.RETURN] or _follow_remaining > 0.0:
+		return
+	if player.arrested or CrimeManager.is_player_detained(player.player_id):
+		return
+	_leader = player
+	_follow_remaining = 10.0
+	_state = State.RETURN
+
+
 # --- PatrollingNpc hooks ---
+
+
+func _update_target(delta: float) -> void:
+	super(delta)
+	var available := _state == State.IDLE or _state == State.RETURN
+	if _follow_remaining > 0.0:
+		_follow_remaining -= delta
+		if not available or _follow_remaining <= 0.0 or not is_instance_valid(_leader) \
+				or _leader.arrested or CrimeManager.is_player_detained(_leader.player_id) \
+				or CrimeManager.is_player_wanted(_leader.player_id):
+			_leader = null
+			_follow_remaining = 0.0
+	_follow_request.active = available and _follow_remaining <= 0.0
+
+
+## Temporarily follow instead of returning to the post. Target acquisition runs first.
+func _do_return() -> void:
+	if _leader == null:
+		super()
+		return
+	_follow_player(_leader)
 
 
 func _on_pre_locomotion(delta: float) -> void:
@@ -122,16 +169,20 @@ func _do_escort() -> void:
 		_state = State.RETURN
 		return
 
-	var distance := global_position.distance_to(_target.global_position)
+	_follow_player(_target)
+
+
+func _follow_player(player: Player) -> void:
+	var distance := global_position.distance_to(player.global_position)
 	if distance > 2.0:
 		move_speed_multiplier = chase_speed_multiplier
 		locomotion.run_requested = true
-		_navigate_to(_target.global_position)
+		_navigate_to(player.global_position)
 	else:
 		move_speed_multiplier = 1.0
 		locomotion.desired_direction = Vector3.ZERO
 		locomotion.run_requested = false
-		_face(_target.global_position - global_position)
+		_face(player.global_position - global_position)
 
 
 func _attack_weapon() -> MeleeEquip:
