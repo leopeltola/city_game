@@ -3,3 +3,6 @@
 [ext_resource type="PackedScene" uid="uid://dotguatoyaf1b" path="res://src/features/city/assets/models/road/plaza.glb" id="1_5v1gy"]
 
 [node name="Plaza" unique_id=609859498 instance=ExtResource("1_5v1gy")]
+
+[node name="CollisionShape3D" parent="Plaza/StaticBody3D" index="0"]
+disabled = true

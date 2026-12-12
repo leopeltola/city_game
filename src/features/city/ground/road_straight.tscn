@@ -6,3 +6,9 @@
 
 [node name="StaticBody3D" parent="StraightRoad" parent_id_path=PackedInt32Array(1462006773) index="0" unique_id=245843355]
 collision_layer = 64
+
+[node name="CollisionShape3D" parent="Straight/StaticBody3D" index="0"]
+disabled = true
+
+[node name="CollisionShape3D" parent="StraightRoad/StaticBody3D" index="0"]
+disabled = true

@@ -58,6 +58,47 @@ const DIR_MASKS := [MASK_NORTH, MASK_EAST, MASK_SOUTH, MASK_WEST]
 const TURN_MASKS := [3, 6, 9, 12]
 
 
+func _merge_tile_collisions() -> void:
+	# Jolt can suppress internal edges only within the same triangle mesh.
+	# Keep asphalt and raised ground on their original physics layers.
+	# Tile scenes keep their source shapes disabled so only the baked bodies collide.
+	var surfaces := {}
+	var to_local_space := global_transform.affine_inverse()
+	for tile in get_children():
+		if not tile.name.begins_with("Tile_"):
+			continue
+		for collider: CollisionShape3D in tile.find_children("*", "CollisionShape3D", true, false):
+			var body := collider.get_parent() as StaticBody3D
+			var mesh := collider.shape as ConcavePolygonShape3D
+			if not body or not mesh:
+				continue
+
+			var key := Vector3i(body.collision_layer, body.collision_mask, int(mesh.backface_collision))
+			if not surfaces.has(key):
+				surfaces[key] = PackedVector3Array()
+			var faces: PackedVector3Array = (to_local_space * collider.global_transform) * mesh.get_faces()
+			# Weld matching edges despite GLB rounding and quarter-turn rotations.
+			for i in faces.size():
+				faces[i] = faces[i].snappedf(0.001)
+			surfaces[key].append_array(faces)
+
+	for key: Vector3i in surfaces:
+		var body := StaticBody3D.new()
+		body.name = "GroundCollision_%d" % key.x
+		body.collision_layer = key.x
+		body.collision_mask = key.y
+		var mesh := ConcavePolygonShape3D.new()
+		mesh.backface_collision = bool(key.z)
+		mesh.set_faces(surfaces[key])
+		var collider := CollisionShape3D.new()
+		collider.name = "CollisionShape3D"
+		collider.shape = mesh
+		body.add_child(collider)
+		add_child(body)
+		_assign_owner(body)
+		_assign_owner(collider)
+
+
 ## Clears previous instances and builds the grid according to layout_texture.
 func generate_roads() -> void:
 	if not layout_texture:
@@ -101,6 +142,7 @@ func generate_roads() -> void:
 
 	if generate_markings and road_marking:
 		_generate_markings(masks)
+	_merge_tile_collisions()
 
 
 func _place_road(mask: int, pos: Vector3) -> void:
