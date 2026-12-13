@@ -93,6 +93,7 @@ static func apply_skin(rig: Skeleton3D, tint: Color) -> void:
 
 
 func _ready() -> void:
+	add_to_group(&"humanoids")
 	if skin_color == Color.TRANSPARENT:
 		skin_color = random_skin_color(hash(get_path()))
 	apply_skin(skeleton, skin_color)
