@@ -43,8 +43,9 @@ func _ready() -> void:
 	super()
 	_mount_default_equipment()
 
+	# Clients use the same interval for transform playback.
+	network_synchronizer.replication_interval = network_sync_interval
 	if Net.is_server:
-		network_synchronizer.replication_interval = network_sync_interval
 		network_synchronizer.add_visibility_filter(_is_peer_in_interest_range)
 		Net.peer_disconnected.connect(_on_peer_disconnected)
 

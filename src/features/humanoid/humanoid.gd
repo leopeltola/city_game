@@ -111,6 +111,7 @@ func _ready() -> void:
 		global_position = network_position
 		global_rotation = network_rotation
 	ragdoll.set_bone_collision(false)
+	reset_physics_interpolation()
 
 
 func _physics_process(delta: float) -> void:
@@ -120,6 +121,7 @@ func _physics_process(delta: float) -> void:
 		# _rpc_get_hit), so each peer sees the same flop. ActorRagdoll owns the whole
 		# flop/rise timeline and the origin tracking; while flopped the normal transform
 		# interpolation is skipped so it cannot fight the local simulation.
+		network_sync.reset()
 		ragdoll.tick(delta)
 		return
 

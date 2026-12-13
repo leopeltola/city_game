@@ -329,6 +329,8 @@ func _rpc_set_arrested(value: bool, target: Vector3) -> void:
 func _rpc_force_position(pos: Vector3) -> void:
 	global_position = pos
 	network_position = pos
+	network_sync.reset()
+	reset_physics_interpolation()
 
 
 ## The server handles storage and destruction after requesting removal.

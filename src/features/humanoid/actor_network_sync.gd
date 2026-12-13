@@ -1,28 +1,52 @@
 class_name ActorNetworkSync
 extends Node
-## Interpolates the owner's body toward the authoritative network_position/rotation
-## on remote peers. The local actor (players on their peer, NPCs on the server)
-## writes those each physics frame; everyone else eases toward them here.
+## Plays remote transforms over one replication interval, then filters packet jitter.
 
-## How quickly remote actors catch up to the latest synced position.
-@export var interp_speed := 12.0
-## Metres the rendered body may be from the authoritative transform before we snap
-## instead of interpolating. Turns teleports (respawns, arrests, ragdoll resets) into
-## an instant pop rather than a fast dash across the gap.
+@export var interp_speed := 24.0
+## Snap immediately on teleports instead of playing the entire displacement.
 @export var max_snap_distance := 5.0
+
+@onready var _sync: MultiplayerSynchronizer = %MultiplayerSynchronizer
+var _target := Transform3D.IDENTITY
+var _sample := Transform3D.IDENTITY
+var _remaining := 0.0
 var _interp_ready := false
-var disabled := false
+var disabled := false:
+	set(value):
+		disabled = value
+		if value:
+			reset()
+
+
+func reset() -> void:
+	_interp_ready = false
+
 
 func interpolate(delta: float) -> void:
 	if disabled:
 		return
 	var h := owner as Humanoid
-	var error_sq := h.global_position.distance_squared_to(h.network_position)
-	if not _interp_ready or error_sq > max_snap_distance * max_snap_distance:
-		h.global_position = h.network_position
-		h.global_rotation = h.network_rotation
+	var incoming := Transform3D(Basis.from_euler(h.network_rotation), h.network_position)
+	if not _interp_ready or h.global_position.distance_squared_to(incoming.origin) > max_snap_distance * max_snap_distance:
+		_target = incoming
+		_sample = incoming
+		_remaining = 0.0
 		_interp_ready = true
+		h.global_transform = incoming
+		h.reset_physics_interpolation()
 		return
+
+	# Start from the current sample if a packet arrives early. Hold the endpoint
+	# on late packets so we never predict movement through a stop or a wall.
+	if incoming != _target:
+		_target = incoming
+		_remaining = _sync.replication_interval
+	if _remaining <= delta:
+		_sample = _target
+		_remaining = 0.0
+	else:
+		_sample = _sample.interpolate_with(_target, delta / _remaining)
+		_remaining -= delta
+
 	var k := 1.0 - exp(-interp_speed * delta)
-	h.global_position = h.global_position.lerp(h.network_position, k)
-	h.global_basis = h.global_basis.slerp(Basis.from_euler(h.network_rotation), k)
+	h.global_transform = h.global_transform.interpolate_with(_sample, k)
