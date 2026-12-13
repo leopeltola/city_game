@@ -46,6 +46,7 @@ const CAMERA_COOLDOWN := 15.0
 				mount_active()
 
 var _equipped_node: ItemEquip = null
+var _stowed := false
 ## Seconds left before the camera can be pulled out again. Local to the owner's client.
 var _camera_cooldown := 0.0
 
@@ -126,12 +127,25 @@ func lower_camera() -> void:
 		camera_out = false
 
 
+## Temporarily clears the actor's hands while preserving the active slot and camera state.
+func set_stowed(stowed: bool) -> void:
+	if _stowed == stowed:
+		return
+	_stowed = stowed
+	if _stowed:
+		_remove_equipped_node()
+	elif camera_out:
+		mount_camera()
+	else:
+		mount_active()
+
+
 ## Mounts the item held in the owner's active inventory slot, or the unarmed fists when
 ## the slot is empty. Runs on every peer (from replicated inventory setters too), so it
 ## tolerates a missing/short inventory instead of asserting.
 func mount_active() -> void:
-	if camera_out:
-		# Camera is up; slot changes are UI-only until it comes down.
+	if _stowed or camera_out:
+		# The active slot will be mounted when hands are available again.
 		return
 	if _equip_root == null:
 		return
@@ -168,7 +182,7 @@ func mount_active() -> void:
 ## Mounts the camera gear, replacing the current equip. Lowering re-mounts the
 ## active slot's item (or fists) through the camera_out setter.
 func mount_camera() -> void:
-	if _equip_root == null:
+	if _stowed or _equip_root == null:
 		return
 	_remove_equipped_node()
 	var camera: ItemEquip = CAMERA_EQUIP_SCENE.instantiate()
@@ -198,7 +212,7 @@ func mount_unarmed() -> void:
 ## Used by actors with fixed gear that isn't backed by an inventory slot (e.g. the
 ## police baton). The scene's root must be an [ItemEquip].
 func mount_scene(scene: PackedScene) -> void:
-	if _equip_root == null or not is_instance_valid(player) or scene == null:
+	if _stowed or _equip_root == null or not is_instance_valid(player) or scene == null:
 		return
 	_remove_equipped_node()
 	var equip: ItemEquip = scene.instantiate()

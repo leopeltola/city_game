@@ -18,6 +18,11 @@ const SERVER_ID := 1
 @export var sync_interval: float = 1.0 / 30.0
 ## How quickly a remote vehicle converges on the broadcast state.
 @export var correction_speed: float = 12.0
+@export var rider_animation: String
+
+## Optional wrist targets assigned by vehicles with a steering assembly.
+var left_grip: Marker3D
+var right_grip: Marker3D
 
 var rider_id: int = 0 # player_id; 0 = no one
 var has_rider: bool:
@@ -203,6 +208,6 @@ func _rpc_set_rider(player_id: int) -> void:
 	var player := get_rider()
 	if player:
 		%RemoteTransform3D.remote_path = player.get_path()
-		player.in_vehicle = true
+		player.board_vehicle(rider_animation, left_grip, right_grip)
 	else:
 		%RemoteTransform3D.remote_path = ""

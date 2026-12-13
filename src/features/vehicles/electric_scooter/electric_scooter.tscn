@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://d314wi35i8tal" path="res://src/features/vehicles/electric_scooter/electric_scooter.gd" id="1_8e34p"]
 [ext_resource type="PackedScene" uid="uid://cdr6iro6dn1hu" path="res://src/features/vehicles/electric_scooter/electric_scooter.glb" id="2_f8p5m"]
 [ext_resource type="Script" uid="uid://crw5lmnuab72h" path="res://src/features/vehicles/interectable_delegator.gd" id="3_s5arb"]
-
 [ext_resource type="AudioStream" uid="uid://cudf62dy12kph" path="res://src/features/vehicles/electric_scooter/audio/electric_scooter_loop.mp3" id="4_motor"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_aco40"]
@@ -38,20 +37,27 @@ lateral_grip = 3.0
 steer_strength = 15.0
 balance_strength = 2.0
 ragdoll_tilt_degrees = 48.0
+rider_animation = "scooter_drive"
 
-[node name="Motor" type="AudioStreamPlayer3D" parent="."]
+[node name="Motor" type="AudioStreamPlayer3D" parent="." unique_id=2111467334]
 stream = ExtResource("4_motor")
-bus = &"Sfx"
 volume_db = -80.0
 unit_size = 4.0
 max_db = -6.0
 max_distance = 28.0
+bus = &"Sfx"
 
 [node name="electric_scooter" parent="." unique_id=377879878 instance=ExtResource("2_f8p5m")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0, 0)
 
 [node name="SteeringWheel" parent="electric_scooter" index="0" unique_id=602296368]
 transform = Transform3D(1, 0, 0, 0, 0.9999999, 0, 0, 0, 0.9999999, 0, 0.20000002, 0.6)
+
+[node name="LeftGrip" type="Marker3D" parent="electric_scooter/SteeringWheel" index="0" unique_id=783401553]
+transform = Transform3D(2.6685196e-09, 0.061048616, 0.9981345, 1.0000004, -4.3711402e-08, 0, 4.362987e-08, 0.99813515, -0.061048575, 0.21407993, 1.0085908, -0.2108067)
+
+[node name="RightGrip" type="Marker3D" parent="electric_scooter/SteeringWheel" index="1" unique_id=1159746376]
+transform = Transform3D(2.6685194e-09, -0.061048564, -0.99813527, -1.0000002, -4.3711367e-08, 0, -4.3629868e-08, 0.9981343, -0.061048623, -0.21408008, 1.0085908, -0.21080634)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1218134385]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.19902056, -0.08337402)
@@ -91,7 +97,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -0.1)
 enabled = false
 shape = SubResource("BoxShape3D_runner")
 target_position = Vector3(0, 0, 0)
-collision_mask = 2
 max_results = 8
+collision_mask = 2
 
 [editable path="electric_scooter"]

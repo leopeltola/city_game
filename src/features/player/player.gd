@@ -33,6 +33,10 @@ var in_vehicle: bool = false:
 		in_vehicle = val
 		locomotion.disabled = in_vehicle
 		network_sync.disabled = in_vehicle
+		equipment.set_stowed(in_vehicle)
+		if not in_vehicle:
+			animator.clear_idle_override()
+			_clear_rider_grip()
 
 ## True while cuffed by the police: input is disabled and the client auto-walks the
 ## player to the cell. Replicated through _rpc_set_arrested.
@@ -46,6 +50,49 @@ var _arrival_sent := false
 @onready var nav_agent: NavigationAgent3D = %NavigationAgent3D
 
 @onready var sight_pivot: Node3D = %SightPivot
+
+var _rider_grip: CopyTransformModifier3D
+
+
+func board_vehicle(ride_animation: String, left_grip: Node3D, right_grip: Node3D) -> void:
+	animator.set_idle_override(ride_animation)
+	animator.cancel_action()
+	in_vehicle = true
+	if left_grip != null and right_grip != null:
+		_set_rider_grip(left_grip, right_grip)
+
+
+func _set_rider_grip(left_grip: Node3D, right_grip: Node3D) -> void:
+	if _rider_grip == null:
+		# The rig has floating hands. Copy wrist position and rotation after
+		# HandsPivot's pitch modifier so the finger animation stays intact.
+		_rider_grip = CopyTransformModifier3D.new()
+		_rider_grip.name = "RiderGrip"
+		_rider_grip.active = false
+		skeleton.add_child(_rider_grip)
+		_rider_grip.set_setting_count(2)
+		_rider_grip.set_apply_bone_name(0, "Hand.L")
+		_rider_grip.set_apply_bone_name(1, "Hand.R")
+		for i in 2:
+			_rider_grip.set_reference_type(i, CopyTransformModifier3D.REFERENCE_TYPE_NODE)
+			_rider_grip.set_copy_flags(i, CopyTransformModifier3D.TRANSFORM_FLAG_POSITION
+				| CopyTransformModifier3D.TRANSFORM_FLAG_ROTATION)
+	_rider_grip.set_reference_node(0, _rider_grip.get_path_to(left_grip))
+	_rider_grip.set_reference_node(1, _rider_grip.get_path_to(right_grip))
+	_rider_grip.active = not is_ragdolled
+
+
+func _clear_rider_grip() -> void:
+	if _rider_grip == null:
+		return
+	_rider_grip.active = false
+	_rider_grip.set_reference_node(0, NodePath())
+	_rider_grip.set_reference_node(1, NodePath())
+
+
+func _on_ragdoll_state_changed(active: bool) -> void:
+	if active:
+		_clear_rider_grip()
 
 
 func _ready() -> void:

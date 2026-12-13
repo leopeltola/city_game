@@ -108,6 +108,8 @@ var _detector_rider: Player = null
 
 func _ready() -> void:
 	super()
+	left_grip = $electric_scooter/SteeringWheel/LeftGrip
+	right_grip = $electric_scooter/SteeringWheel/RightGrip
 	# Needed for the ground check in _is_grounded and the impact contacts below.
 	contact_monitor = true
 	max_contacts_reported = 8
