@@ -15,12 +15,11 @@ func get_prompt(id: int) -> String:
 	var cash := MoneyManager.get_held_money(id)
 	if loan == null:
 		if cash > 0:
-			return "Put your cash away to request a loan"
-		return "Borrow up to %s from the mafia" % MoneyManager.euros(MafiaLoans.MAX_PRINCIPAL)
-	var balance := MoneyManager.euros(loan.total - loan.paid)
+			return "Put cash away to borrow"
+		return "Borrow from the mafia"
 	if cash <= 0:
-		return "You owe %s. Hold cash to make a payment." % balance
-	return "Make a loan payment (%s left)" % balance
+		return "Hold cash to repay"
+	return "Repay mafia loan"
 
 
 func can_interact(id: int) -> bool:
@@ -28,12 +27,18 @@ func can_interact(id: int) -> bool:
 		(MafiaLoans.get_loan(id) != null) == (MoneyManager.get_held_money(id) > 0))
 
 
-func _preview(amount: int) -> String:
-	if amount <= 0:
-		return "Enter an amount to see your payments.\nInterest is %d%%, rounded up to whole euros." % MafiaLoans.INTEREST_PERCENT
+func _preview(amount: int) -> Dictionary:
 	var offer := MafiaLoans.Loan.new(amount)
-	return "You'll repay %s in total, including %s interest.\n\n%s\n\nAll deadlines start when you take the loan.\nBring cash to the lender at the bar." % [
-		MoneyManager.euros(offer.total), MoneyManager.euros(offer.total - amount), offer.terms()]
+	var count := mini(MafiaLoans.COUNT, offer.total)
+	var installment := MoneyManager.euros(roundi(float(offer.total) / count))
+	if offer.total % count != 0:
+		installment = "~" + installment
+	return {
+		"schedule": "%d payments, %d min apart" % [count, MafiaLoans.INTERVAL / 60],
+		"title": "Total with %d%% interest" % MafiaLoans.INTEREST_PERCENT,
+		"total": MoneyManager.euros(offer.total),
+		"installment": installment + " each",
+	}
 
 
 func interact(id: int) -> void:
@@ -41,9 +46,7 @@ func interact(id: int) -> void:
 		return
 	var loan := MafiaLoans.get_loan(id)
 	if loan == null:
-		var title := "How much do you want to borrow?\nUp to %s at %d%% interest" % [
-			MoneyManager.euros(MafiaLoans.MAX_PRINCIPAL), MafiaLoans.INTEREST_PERCENT]
-		var result := await HUD.instance.prompt_money(MafiaLoans.MAX_PRINCIPAL, 0, title, _preview)
+		var result := await HUD.instance.prompt_loan(MafiaLoans.MAX_PRINCIPAL, _preview)
 		if not result.cancelled and result.amount > 0:
 			_request.rpc_id(Net.SERVER_ID, result.amount, true)
 	else:

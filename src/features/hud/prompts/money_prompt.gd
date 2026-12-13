@@ -53,6 +53,7 @@ func prompt(max_val: int, default: int = 0, title: String = "", preview := Calla
 
 	_max_amount = max_val
 	_preview = preview
+	line_edit.placeholder_text = "Up to %s" % MoneyManager.euros(max_val) if preview.is_valid() else ""
 	label.text = title if not title.is_empty() else DEFAULT_TITLE
 	line_edit.text = str(default) if default > 0 else ""
 	_update_preview()
@@ -93,13 +94,20 @@ func _on_text_changed(new_text: String) -> void:
 
 
 func _update_preview() -> void:
-	%Preview.visible = _preview.is_valid()
-	if _preview.is_valid():
-		%Preview.text = _preview.call(line_edit.text.to_int())
+	var amount := line_edit.text.to_int()
+	ok_button.disabled = _preview.is_valid() and amount <= 0
+	%Preview.visible = _preview.is_valid() and amount > 0
+	if not %Preview.visible:
+		return
+	var terms: Dictionary = _preview.call(amount)
+	%Schedule.text = terms.schedule
+	%TotalTitle.text = terms.title
+	%Total.text = terms.total
+	%Installment.text = terms.installment
 
 
 func _try_submit() -> void:
-	if line_edit.text.is_empty():
+	if line_edit.text.is_empty() or ok_button.disabled:
 		return
 	var res := Result.new()
 	res.amount = line_edit.text.to_int()

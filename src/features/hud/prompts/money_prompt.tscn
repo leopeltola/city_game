@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://bdc0jn8yomhhk" path="res://src/features/ui/window/GameWindow.tscn" id="1_2qain"]
 [ext_resource type="Script" uid="uid://biiee3b27ks1g" path="res://src/features/hud/prompts/money_prompt.gd" id="1_qjap5"]
 [ext_resource type="Script" uid="uid://b8edcbgd0x1fj" path="res://src/features/ui/sound_button.gd" id="sound_button"]
+[ext_resource type="StyleBox" path="res://src/features/hud/loan_panel.tres" id="loan"]
 
 [node name="MoneyPrompt" type="Control" unique_id=971607912]
 layout_mode = 3
@@ -45,12 +46,45 @@ text = "0"
 alignment = 1
 select_all_on_focus = true
 
-[node name="Preview" type="Label" parent="GameWindow/VBoxContainer"]
+[node name="Preview" type="PanelContainer" parent="GameWindow/VBoxContainer"]
 unique_name_in_owner = true
 visible = false
+custom_minimum_size = Vector2(335, 0)
 layout_mode = 2
-horizontal_alignment = 1
+theme_override_styles/panel = ExtResource("loan")
+
+[node name="Terms" type="GridContainer" parent="GameWindow/VBoxContainer/Preview"]
+layout_mode = 2
+columns = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 6
+
+[node name="Schedule" type="Label" parent="GameWindow/VBoxContainer/Preview/Terms"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.94, 0.93, 0.96, 1)
 theme_override_font_sizes/font_size = 14
+
+[node name="Installment" type="Label" parent="GameWindow/VBoxContainer/Preview/Terms"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 2
+theme_override_colors/font_color = Color(1, 0.83, 0.53, 1)
+theme_override_font_sizes/font_size = 18
+
+[node name="TotalTitle" type="Label" parent="GameWindow/VBoxContainer/Preview/Terms"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.76, 0.82, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="Total" type="Label" parent="GameWindow/VBoxContainer/Preview/Terms"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 16
 
 [node name="HBoxContainer" type="HBoxContainer" parent="GameWindow/VBoxContainer" unique_id=737433612]
 layout_mode = 2

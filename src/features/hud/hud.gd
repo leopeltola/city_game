@@ -103,8 +103,12 @@ func hide_personal_menu() -> void:
 
 
 @warning_ignore("shadowed_global_identifier")
-func prompt_money(max: int = 1_000_000, default: int = 0, title: String = "", preview := Callable()) -> MoneyPrompt.Result:
-	return await %MoneyPrompt.prompt(max, default, title, preview)
+func prompt_money(max: int = 1_000_000, default: int = 0, title: String = "") -> MoneyPrompt.Result:
+	return await %MoneyPrompt.prompt(max, default, title)
+
+
+func prompt_loan(limit: int, preview: Callable) -> MoneyPrompt.Result:
+	return await %MoneyPrompt.prompt(limit, 0, "Borrow money", preview)
 
 
 func prompt_welfare() -> WelfarePrompt.Result:

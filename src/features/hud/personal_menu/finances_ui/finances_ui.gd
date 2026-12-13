@@ -9,7 +9,6 @@ const COLOR_NEGATIVE := Color(0.749, 0.243, 0.243)
 const COLOR_MUTED := Color(0.441, 0.441, 0.441)
 
 @onready var _balance_label: Label = %BalanceLabel
-@onready var _loan_balance: Label = %LoanBalance
 @onready var _loan_progress: ProgressBar = %LoanProgress
 @onready var _loan_deadline: Label = %LoanDeadline
 @onready var _cards_container: VBoxContainer = %CardsContainer
@@ -56,27 +55,29 @@ func _refresh_loan() -> void:
 
 
 func _show_loan(loan: MafiaLoans.Loan) -> void:
+	%NoLoan.visible = loan == null
 	_loan_progress.visible = loan != null
-	_loan_deadline.visible = loan != null
+	%PaymentRow.visible = loan != null
+	%LoanDetails.visible = loan != null
 	if loan == null:
-		_loan_balance.text = "No active loan"
 		return
 	var total := loan.total
-	_loan_balance.text = "%s left to repay" % MoneyManager.euros(total - loan.paid)
 	_loan_progress.max_value = total
 	_loan_progress.value = loan.paid
+	%Borrowed.text = "Borrowed %s" % MoneyManager.euros(loan.principal)
+	%Paid.text = "Paid %s of %s" % [MoneyManager.euros(loan.paid), MoneyManager.euros(total)]
 	var bill := loan.schedule(loan.elapsed())
-	var parts: Array[String] = []
-	if bill.overdue > 0:
-		parts.append("%s is overdue." % MoneyManager.euros(bill.overdue))
-	if bill.due > 0:
-		parts.append("Pay %s %sat the bar within %02d:%02d." % [
-			MoneyManager.euros(bill.due), "in total " if bill.overdue else "", bill.seconds / 60, bill.seconds % 60])
-	_loan_deadline.text = "Borrowed %s plus %s interest. Paid %s of %s.\n%s" % [
-		MoneyManager.euros(loan.principal), MoneyManager.euros(total - loan.principal),
-		MoneyManager.euros(loan.paid), MoneyManager.euros(total), " ".join(parts)]
+	var clock := "%02d:%02d" % [bill.seconds / 60, bill.seconds % 60]
+	var late: bool = bill.overdue > 0
+	%PaymentAmount.add_theme_color_override("font_color", Color("ffaba0") if late else Color.WHITE)
 	_loan_deadline.add_theme_color_override("font_color",
-		Color("ffaba0") if bill.overdue else Color("eeeaf3"))
+		Color("ffd487") if bill.seconds <= MafiaLoans.NOTICE else Color("eeeaf3"))
+	if late:
+		%PaymentAmount.text = "%s overdue" % MoneyManager.euros(bill.overdue)
+		_loan_deadline.text = "%s total in %s" % [MoneyManager.euros(bill.due), clock] if bill.due else "Due now"
+	else:
+		%PaymentAmount.text = MoneyManager.euros(bill.due)
+		_loan_deadline.text = "due in %s" % clock
 
 
 func _refresh_if_visible() -> void:

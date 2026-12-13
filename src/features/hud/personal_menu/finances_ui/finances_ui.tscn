@@ -2,16 +2,7 @@
 
 [ext_resource type="Script" path="res://src/features/hud/personal_menu/finances_ui/finances_ui.gd" id="1_fin"]
 
-[sub_resource type="StyleBoxFlat" id="LoanPanel"]
-content_margin_left = 12.0
-content_margin_top = 7.0
-content_margin_right = 12.0
-content_margin_bottom = 7.0
-bg_color = Color(0.17, 0.16, 0.19, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+[ext_resource type="StyleBox" path="res://src/features/hud/loan_panel.tres" id="loan"]
 
 [sub_resource type="StyleBoxFlat" id="Track"]
 bg_color = Color(0.35, 0.33, 0.37, 1)
@@ -55,7 +46,7 @@ color = Color(0.7982593, 0.7982595, 0.7982593, 1)
 
 [node name="Loan" type="PanelContainer" parent="VBoxContainer"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("LoanPanel")
+theme_override_styles/panel = ExtResource("loan")
 
 [node name="Rows" type="VBoxContainer" parent="VBoxContainer/Loan"]
 layout_mode = 2
@@ -67,14 +58,33 @@ layout_mode = 2
 [node name="Title" type="Label" parent="VBoxContainer/Loan/Rows/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1, 0.83, 0.53, 1)
+theme_override_colors/font_color = Color(0.78, 0.74, 0.67, 1)
+theme_override_font_sizes/font_size = 14
 text = "Mafia loan"
 
-[node name="LoanBalance" type="Label" parent="VBoxContainer/Loan/Rows/Header"]
+[node name="NoLoan" type="Label" parent="VBoxContainer/Loan/Rows/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.83, 0.81, 0.87, 1)
+theme_override_font_sizes/font_size = 14
+text = "No active loan"
+
+[node name="PaymentRow" type="HBoxContainer" parent="VBoxContainer/Loan/Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="PaymentAmount" type="Label" parent="VBoxContainer/Loan/Rows/PaymentRow"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-text = "No active loan"
+theme_override_font_sizes/font_size = 24
+
+[node name="LoanDeadline" type="Label" parent="VBoxContainer/Loan/Rows/PaymentRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
 
 [node name="LoanProgress" type="ProgressBar" parent="VBoxContainer/Loan/Rows"]
 unique_name_in_owner = true
@@ -85,11 +95,23 @@ theme_override_styles/background = SubResource("Track")
 theme_override_styles/fill = SubResource("Paid")
 show_percentage = false
 
-[node name="LoanDeadline" type="Label" parent="VBoxContainer/Loan/Rows"]
+[node name="LoanDetails" type="HBoxContainer" parent="VBoxContainer/Loan/Rows"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
+
+[node name="Borrowed" type="Label" parent="VBoxContainer/Loan/Rows/LoanDetails"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.78, 0.76, 0.82, 1)
+theme_override_font_sizes/font_size = 13
+
+[node name="Paid" type="Label" parent="VBoxContainer/Loan/Rows/LoanDetails"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.76, 0.82, 1)
+theme_override_font_sizes/font_size = 13
 
 [node name="CardsTitle" type="Label" parent="VBoxContainer"]
 layout_mode = 2
