@@ -17,6 +17,14 @@ var player_data: PlayerData:
 		return PlayerManager.get_player_by_id(player_id)
 
 @export var mouse_sensitivity: float = 0.003
+## Fraction of the normal head tracking applied while riding.
+@export_range(0.0, 1.0) var riding_head_look_weight: float = 0.25
+
+# The mounted view is aimed down enough to keep the handlebars in frame.
+const RIDING_LOOK_CENTER := deg_to_rad(-15.0)
+const RIDING_LOOK_DOWN := deg_to_rad(24.0)
+const RIDING_PULL_UP := deg_to_rad(105.0)
+const RIDING_VIEW_LEAD := deg_to_rad(5.0)
 
 @export_group("Stamina")
 @export var max_stamina: float = 100.0
@@ -26,15 +34,31 @@ var player_data: PlayerData:
 @export var stamina_regen_rate: float = 40.0
 
 var stamina: float = 100.0
+## Vertical mouse drag relative to level. Positive drag pitches the vehicle itself.
+var _riding_drag := 0.0
+var riding_pitch_input: float:
+	get:
+		# Give the rider finer control as the deck approaches the tipping point.
+		var high_pull := maxf(_riding_drag - deg_to_rad(20.0), 0.0)
+		return _riding_drag - high_pull * 0.6
 
 ## Set by vehicles when boarding/leaving. Locks all normal player movement etc stuff
 var in_vehicle: bool = false:
 	set(val):
+		if in_vehicle == val:
+			return
 		in_vehicle = val
 		locomotion.disabled = in_vehicle
 		network_sync.disabled = in_vehicle
 		equipment.set_stowed(in_vehicle)
-		if not in_vehicle:
+		if _head_look != null:
+			var weight_scale := riding_head_look_weight if in_vehicle else 1.0
+			_head_look.influence = _head_look_weight * weight_scale
+		_riding_drag = 0.0
+		if in_vehicle:
+			sight_pivot.rotation.x = RIDING_LOOK_CENTER
+		else:
+			sight_pivot.rotation.x = minf(sight_pivot.rotation.x - RIDING_LOOK_CENTER, 0.0)
 			animator.clear_idle_override()
 			_clear_rider_grip()
 
@@ -50,6 +74,8 @@ var _arrival_sent := false
 @onready var nav_agent: NavigationAgent3D = %NavigationAgent3D
 
 @onready var sight_pivot: Node3D = %SightPivot
+@onready var _head_look := skeleton.get_node_or_null("LookAtModifier3D") as LookAtModifier3D
+@onready var _head_look_weight: float = _head_look.influence if _head_look != null else 0.0
 
 var _rider_grip: CopyTransformModifier3D
 
@@ -120,6 +146,8 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	if is_local and in_vehicle and not is_ragdolled:
+		_update_riding_view()
 	if Input.is_action_pressed("show_player_names") and Net.is_client:
 		%NameLabel3D.text = player_data.player_name
 		%NameLabel3D.show()
@@ -155,12 +183,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		var effective_sensitivity := mouse_sensitivity * look_drag_multiplier
 		if not in_vehicle:
 			rotate_y(-event.relative.x * effective_sensitivity)
-		sight_pivot.rotate_x(-event.relative.y * effective_sensitivity)
-		sight_pivot.rotation.x = clamp(sight_pivot.rotation.x, deg_to_rad(-85), deg_to_rad(85))
+		_apply_vertical_look(-event.relative.y * effective_sensitivity)
 	if event.is_action_pressed("free_mouse"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event.is_action_released("free_mouse"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _apply_vertical_look(pitch_delta: float) -> void:
+	if in_vehicle:
+		_riding_drag = clampf(_riding_drag + pitch_delta, -RIDING_LOOK_DOWN, RIDING_PULL_UP)
+		_update_riding_view()
+	else:
+		sight_pivot.rotation.x = clampf(sight_pivot.rotation.x + pitch_delta, deg_to_rad(-85), deg_to_rad(85))
+
+
+func _update_riding_view() -> void:
+	# Only lead by a fraction of the pitch the scooter has yet to travel.
+	# Its actual rotation already carries the camera with it.
+	var deck_pitch := asin(clampf(-global_basis.z.y, -1.0, 1.0))
+	var lead := clampf((riding_pitch_input - maxf(deck_pitch, 0.0)) * 0.4, 0.0, RIDING_VIEW_LEAD)
+	sight_pivot.rotation.x = RIDING_LOOK_CENTER + minf(_riding_drag, 0.0) + lead
 
 
 func _update_locomotion() -> void:

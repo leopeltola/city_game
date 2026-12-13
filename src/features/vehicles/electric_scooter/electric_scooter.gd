@@ -30,6 +30,14 @@ extends Vehicle
 ## A/D torque used to lean the scooter (and catch a falling deck).
 @export var lean_torque: float = 1.0
 
+@export_group("Pitch")
+## Spring torque per radian between the rider's requested pitch and the deck.
+@export var look_pitch_strength: float = 68.0
+## Resists rapid pitch changes when pulling back or lowering the front.
+@export var look_pitch_damping: float = 12.0
+## Helps the first few degrees of upward drag overcome the weight on the front wheel.
+@export var front_lift_torque: float = 6.0
+
 @export_group("Crash")
 ## Tilt past which the rider ragdolls while on the ground, in degrees.
 @export var ragdoll_tilt_degrees: float = 55.0
@@ -265,6 +273,7 @@ func _apply_controls(delta: float) -> void:
 	_apply_throttle()
 	_apply_steering()
 	_apply_balance(delta)
+	_apply_rider_pitch(rider.riding_pitch_input)
 
 	if _is_grounded() and _tilt_angle() > deg_to_rad(ragdoll_tilt_degrees):
 		_crash(linear_velocity)
@@ -389,6 +398,24 @@ func _apply_balance(delta: float) -> void:
 	# Right the deck (`up x world_up` tips it back upright) and add the A/D lean.
 	var lean := Input.get_axis("move_left", "move_right")
 	apply_torque(up.cross(Vector3.UP) * balance_strength - global_basis.z * lean * lean_torque)
+
+
+func _apply_rider_pitch(drag: float) -> void:
+	if not _is_grounded():
+		return
+	# Pulling back drives the deck through the full tilt range, including a fall.
+	# Pushing forward puts less weight on the bars so looking down stays easy.
+	var target := drag if drag > 0.0 else drag * 0.25
+	var pitch := asin(clampf(-global_basis.z.y, -1.0, 1.0))
+	var influence := smoothstep(0.0, deg_to_rad(2.0), absf(drag))
+	var axis := _forward().cross(Vector3.UP)
+	var pitch_rate := angular_velocity.dot(axis)
+	# Limit the lifting torque from a fast flick while retaining full braking torque.
+	var pitch_error := minf(target - pitch, deg_to_rad(15.0))
+	var torque := pitch_error * look_pitch_strength - pitch_rate * look_pitch_damping
+	if drag > 0.0:
+		torque += front_lift_torque * cos(pitch)
+	apply_torque(axis * torque * influence)
 
 
 # Swings the deck back upright along the shortest arc, so it recovers from fully
