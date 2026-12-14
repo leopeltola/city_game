@@ -120,6 +120,7 @@ theme_override_font_sizes/font_size = 16
 
 [node name="HBoxContainer" type="HBoxContainer" parent="GameWindow/VBoxContainer" unique_id=737433612]
 layout_mode = 2
+alignment = 1
 
 [node name="CancelButton" type="Button" parent="GameWindow/VBoxContainer/HBoxContainer" unique_id=1474869235]
 unique_name_in_owner = true

@@ -223,6 +223,14 @@ func try_add_item(item_id: int) -> bool:
 	if ItemManager.get_item_data(item_id, "type") == "cash":
 		return _try_add_cash(item_id)
 
+	return try_store_in_free_slot(item_id)
+
+
+## Stores an item in an empty slot. For a payout, existing cash stacks are filled on
+## the server, so the inventory owner only needs to place the newly created stack.
+func try_store_in_free_slot(item_id: int) -> bool:
+	assert(is_multiplayer_authority(), "try_store_in_free_slot is authority-only")
+	assert(ItemManager.has_item(item_id), "try_store_in_free_slot called with unknown item ID %d" % item_id)
 	var slot := _find_free_slot()
 	if slot == -1:
 		return false

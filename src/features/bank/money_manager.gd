@@ -19,6 +19,8 @@ signal history_changed(player_id: int)
 ## Emitted on the acting client when the local player's card is issued or cancelled.
 signal card_changed(player_id: int)
 
+const Briefcase := preload("res://src/features/items/data/briefcase/briefcase_equip.gd")
+
 ## Item type name of the debit card.
 const CARD_TYPE := &"debit_card"
 
@@ -114,6 +116,14 @@ func get_card_owner(item_id: int) -> int:
 ## Returns the card's 4-digit number, or 0 if unset.
 func get_card_number(item_id: int) -> int:
 	return int(ItemManager.get_item_data(item_id, &"card_number", 0))
+
+
+## Returns the player's live equipped debit card, or -1 if they are not holding one.
+func get_equipped_card_id(player_id: int) -> int:
+	var item := _get_equipped(player_id)
+	if item == null or item.item_type == null or item.item_type.name != CARD_TYPE:
+		return -1
+	return item.item_id if ItemManager.has_item(item.item_id) else -1
 
 
 ## Money held in [param player_id]'s equipped cash stack or briefcase, or 0 if none.
@@ -218,6 +228,41 @@ func deposit(player_id: int, amount: int) -> bool:
 	return true
 
 
+## Server-side ATM withdrawal. Validate the same card and current balance before paying out.
+func withdraw(player_id: int, card_id: int, amount: int, spawn_pos: Vector3) -> bool:
+	if not Net.is_server or amount <= 0 or card_id == -1:
+		return false
+	if get_equipped_card_id(player_id) != card_id or amount > get_payable(player_id):
+		return false
+	var player: Player = PlayerManager.get_player_node_by_id(player_id)
+	if player == null or player.inventory == null:
+		return false
+
+	var owner_id := get_card_owner(card_id)
+	_apply_balance_change(owner_id, -amount, "ATM withdrawal")
+	_deliver_withdrawal(player.inventory, player_id, amount, spawn_pos)
+	if owner_id != player_id:
+		MessageManager.send_message_to(owner_id, "Bank", "Debit card used",
+			"%s was withdrawn from an ATM using your debit card." % euros(amount))
+	return true
+
+
+## Server-side payout into money containers already in the inventory. Returns the remainder.
+func fill_cash_storage(inventory: PlayerInventory, type: StringName, limit: int, amount: int) -> int:
+	assert(Net.is_server)
+	for item_id in inventory.get_item_ids():
+		if amount == 0:
+			break
+		if ItemManager.get_item_data(item_id, &"type") != type:
+			continue
+		var current := int(ItemManager.get_item_data(item_id, &"money", 0))
+		var added := mini(amount, limit - current)
+		if added > 0:
+			ItemManager.set_and_sync_item_data(item_id, &"money", current + added)
+			amount -= added
+	return amount
+
+
 ## Issues a debit card to [param player_id], charging [constant CARD_PRICE] to their
 ## account. Requires no existing card and enough balance. Tries the owner's inventory
 ## first and drops the card at [param spawn_pos] when it is full.
@@ -309,6 +354,36 @@ func _get_equipped(player_id: int) -> ItemEquip:
 	if player == null:
 		return null
 	return player.get_equipped_item()
+
+
+func _deliver_withdrawal(inventory: PlayerInventory, player_id: int, amount: int, spawn_pos: Vector3) -> void:
+	var remaining := fill_cash_storage(inventory, &"briefcase", Briefcase.MAX_MONEY, amount)
+	remaining = fill_cash_storage(inventory, &"cash", PlayerInventory.CASH_STACK_LIMIT, remaining)
+	var cash_items: Array[int] = []
+	for _slot in inventory.item_slots.count(-1):
+		if remaining <= 0:
+			break
+		var stack := mini(remaining, PlayerInventory.CASH_STACK_LIMIT)
+		cash_items.append(ItemManager.create_item_of_type(&"cash", { &"money": stack }))
+		remaining -= stack
+
+	if not cash_items.is_empty():
+		if inventory.is_multiplayer_authority():
+			_store_withdrawal(player_id, cash_items, spawn_pos)
+		else:
+			_store_withdrawal.rpc_id(inventory.get_multiplayer_authority(), player_id, cash_items, spawn_pos)
+	if remaining > 0:
+		spawn_cash_stacks(remaining, spawn_pos, Vector3.ZERO, player_id)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _store_withdrawal(player_id: int, cash_items: Array[int], spawn_pos: Vector3) -> void:
+	var player: Player = PlayerManager.get_player_node_by_id(player_id)
+	for cash_id in cash_items:
+		if player and player.inventory and player.inventory.try_store_in_free_slot(cash_id):
+			continue
+		# The inventory may have filled while the payout was in transit.
+		ItemManager.create_world_item_for(cash_id, spawn_pos, Vector3.ZERO, Vector3.ZERO, player_id)
 
 
 # Deducts [param amount] from the actor's equipped money container. Empties a cash stack

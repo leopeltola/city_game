@@ -12,6 +12,6 @@ world_item_path = "res://src/features/items/data/stock_folder/stock_folder_world
 equip_item_path = "res://src/features/items/data/stock_folder/stock_folder_equip.tscn"
 display_scene = ExtResource("2")
 instance_data = Dictionary[StringName, Variant]({
-&"stock_name": "",
-&"amount": 0
+&"amount": 0,
+&"stock_name": ""
 })

@@ -97,12 +97,12 @@ func borrow(player: Player, amount: int) -> void:
 func _pay_out(player: Player, amount: int) -> String:
 	var inventory := player.inventory
 	var id := player.player_id
-	var remaining := _fill(inventory, &"briefcase", Briefcase.MAX_MONEY, amount)
+	var remaining := MoneyManager.fill_cash_storage(inventory, &"briefcase", Briefcase.MAX_MONEY, amount)
 	var receipt := ""
 	if remaining < amount:
 		receipt = "We put %s in your briefcase. " % MoneyManager.euros(amount - remaining)
 	var loose := remaining
-	remaining = _fill(inventory, &"cash", PlayerInventory.CASH_STACK_LIMIT, remaining)
+	remaining = MoneyManager.fill_cash_storage(inventory, &"cash", PlayerInventory.CASH_STACK_LIMIT, remaining)
 	var origin := player.global_position if player.is_inside_tree() else player.position
 	# Only the inventory owner can assign new stacks to empty slots.
 	for _slot in inventory.item_slots.count(-1):
@@ -121,20 +121,6 @@ func _pay_out(player: Player, amount: int) -> String:
 		MoneyManager.spawn_cash_stacks(remaining, origin + Vector3.UP, Vector3.ZERO, id)
 		receipt += "Pick up %s from the floor at the bar." % MoneyManager.euros(remaining)
 	return receipt.strip_edges()
-
-
-func _fill(inventory: PlayerInventory, type: StringName, limit: int, amount: int) -> int:
-	for item_id in inventory.item_slots:
-		if amount == 0:
-			break
-		if item_id == -1 or ItemManager.get_item_data(item_id, "type") != type:
-			continue
-		var current := int(ItemManager.get_item_data(item_id, "money", 0))
-		var added := mini(amount, limit - current)
-		if added > 0:
-			ItemManager.set_and_sync_item_data(item_id, "money", current + added)
-			amount -= added
-	return amount
 
 
 @rpc("authority", "call_remote", "reliable")

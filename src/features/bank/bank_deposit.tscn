@@ -24,3 +24,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74384767, 0.33069527)
 shape = SubResource("BoxShape3D_dep")
 
 [node name="atm" parent="." unique_id=609725421 instance=ExtResource("2_bd3x4")]
+
+[node name="CashSpawn" type="Marker3D" parent="."]
+position = Vector3(0, 1, 0.65)

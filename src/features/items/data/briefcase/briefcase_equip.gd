@@ -3,9 +3,10 @@ extends ItemEquip
 const MAX_MONEY: int = 50000
 @export var inspect_animation := ""
 
-var inspecting : bool = false
+var inspecting: bool = false
 
 var _last_display_money: int = -1
+
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
@@ -31,7 +32,9 @@ func _inspect():
 	else:
 		_rpc_stop_inspect.rpc()
 
+
 var case_top_tween: Tween
+
 
 @rpc("any_peer", "call_local", "reliable")
 func _rpc_inspect():
@@ -72,28 +75,27 @@ func close_top():
 	var case_top = $HeldAnchor/briefcase/Top
 	if case_top_tween:
 		case_top_tween.kill()
-	
+
 	case_top_tween = create_tween()
-	case_top_tween.tween_property(case_top, "rotation_degrees:x", 0.0, 0.25)\
-		.set_trans(Tween.TRANS_CUBIC)\
-		.set_ease(Tween.EASE_IN_OUT)
+	case_top_tween.tween_property(case_top, "rotation_degrees:x", 0.0, 0.25) \
+			.set_trans(Tween.TRANS_CUBIC) \
+			.set_ease(Tween.EASE_IN_OUT)
+
 
 func open_top():
 	var case_top = $HeldAnchor/briefcase/Top
 	if case_top_tween:
 		case_top_tween.kill()
-	
-	case_top_tween = create_tween()
-	case_top_tween.tween_property(case_top, "rotation_degrees:x", -90.0, 0.3)\
-		.set_trans(Tween.TRANS_CUBIC)\
-		.set_ease(Tween.EASE_OUT)
 
+	case_top_tween = create_tween()
+	case_top_tween.tween_property(case_top, "rotation_degrees:x", -90.0, 0.3) \
+			.set_trans(Tween.TRANS_CUBIC) \
+			.set_ease(Tween.EASE_OUT)
 
 
 func take_money(added_amount):
 	var money_amount = ItemManager.get_item_data(item_id, "money", 0)
 	ItemManager.set_and_sync_item_data(item_id, "money", money_amount + added_amount)
-	print("Briefcase money: ", ItemManager.get_item_data(item_id, "money", -1))
 
 
 func get_current_money() -> int:
@@ -102,9 +104,6 @@ func get_current_money() -> int:
 
 func get_max_to_add() -> int:
 	return maxi(0, MAX_MONEY - get_current_money())
-
-
-
 
 
 func _on_tree_exiting():
