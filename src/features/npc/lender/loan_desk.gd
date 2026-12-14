@@ -58,10 +58,11 @@ func interact(id: int) -> void:
 		if not result.cancelled and result.amount > 0:
 			_request.rpc_id(Net.SERVER_ID, result.amount, true)
 	else:
-		var limit := mini(MoneyManager.get_held_money(id), loan.total - loan.paid)
+		var owed := loan.total - loan.paid
+		var limit := mini(MoneyManager.get_held_money(id), owed)
 		var bill := loan.schedule(loan.elapsed())
 		var suggested := mini(limit, bill.overdue if bill.overdue > 0 else bill.due)
-		var result := await HUD.instance.prompt_money(limit, suggested, "Repay mafia loan")
+		var result := await HUD.instance.prompt_loan_repayment(limit, suggested, owed)
 		if not result.cancelled and result.amount > 0:
 			_request.rpc_id(Net.SERVER_ID, result.amount, false)
 

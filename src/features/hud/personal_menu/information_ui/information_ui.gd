@@ -10,14 +10,7 @@ extends MarginContainer
 const Milestones := preload("faction_milestones.gd")
 const MilestoneTooltip := preload("milestone_tooltip.gd")
 
-const HAT_ICON := """<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="white">
-	<path d="M5 15 7 7Q8 4 11 5L13 5.7Q14 6 15 5.7L17 5Q20 4 21 7L23 15Q14 16.5 5 15Z"/>
-	<path d="M4.5 17Q14 18.5 23.5 17L26 19Q28 21 25 22Q14 25 3 22Q0 21 2 19Z"/>
-</svg>"""
-const BANK_ICON := """<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="white">
-	<path d="M3 7 12 2.5Q14 1.5 16 2.5L25 7Q28 9 25 10H3Q0 9 3 7Z"/>
-	<path stroke="white" stroke-width="3.7" stroke-linecap="round" d="M6 13.5v6M14 13.5v6M22 13.5v6M3.5 24.5h21"/>
-</svg>"""
+const Style := preload("res://src/features/hud/faction_style.gd")
 
 var _mafia: TrustCard
 var _bankers: TrustCard
@@ -29,20 +22,13 @@ class TrustCard extends PanelContainer:
 	var score: int
 
 	func _init(faction: StringName, title: String, color: Color, svg: String) -> void:
-		var panel := StyleBoxFlat.new()
-		panel.bg_color = color
-		panel.set_corner_radius_all(8)
-		panel.set_content_margin_all(12)
-		add_theme_stylebox_override("panel", panel)
+		add_theme_stylebox_override("panel", Style.panel(color))
 		custom_minimum_size.x = 300
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
 		row.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 		add_child(row)
-		var icon := TextureRect.new()
-		icon.texture = DPITexture.create_from_string(svg)
-		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(icon)
+		row.add_child(Style.icon(svg, 28))
 		var heading := Label.new()
 		heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		heading.text = title
@@ -76,8 +62,8 @@ func _ready() -> void:
 	header.add_theme_color_override("font_color", Color("#484550"))
 	header.add_theme_font_size_override("font_size", 14)
 	details.add_child(header)
-	_mafia = TrustCard.new(PlayerData.MAFIA, "Mafia", Color("#692538"), HAT_ICON)
-	_bankers = TrustCard.new(PlayerData.BANKERS, "Bankers", Color("#173e60"), BANK_ICON)
+	_mafia = TrustCard.new(PlayerData.MAFIA, "Mafia", Style.MAFIA, Style.HAT_ICON)
+	_bankers = TrustCard.new(PlayerData.BANKERS, "Bankers", Style.BANK, Style.BANK_ICON)
 	details.add_child(_mafia)
 	details.add_child(_bankers)
 	_portrait.set_view(CharacterPortrait.View.FULL_BODY)

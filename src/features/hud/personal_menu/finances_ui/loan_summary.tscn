@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/hud/personal_menu/finances_ui/loan_summary.gd" id="script"]
+[ext_resource type="StyleBox" path="res://src/features/hud/loan_panel.tres" id="paper"]
+
+[sub_resource type="StyleBoxFlat" id="track"]
+bg_color = Color(0.87, 0.88, 0.9, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+
+[node name="LoanSummary" type="PanelContainer"]
+theme_override_styles/panel = ExtResource("paper")
+script = ExtResource("script")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="Header" type="HBoxContainer" parent="Rows"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="Name" type="Label" parent="Rows/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
+
+[node name="Status" type="Label" parent="Rows/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.32, 0.35, 0.4, 1)
+
+[node name="Details" type="VBoxContainer" parent="Rows"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Payment" type="HBoxContainer" parent="Rows/Details"]
+layout_mode = 2
+
+[node name="Amount" type="Label" parent="Rows/Details/Payment"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 21
+
+[node name="Deadline" type="Label" parent="Rows/Details/Payment"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+
+[node name="Next" type="Label" parent="Rows/Details"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+
+[node name="Progress" type="ProgressBar" parent="Rows/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 6)
+theme_override_styles/background = SubResource("track")
+show_percentage = false
+
+[node name="Paid" type="Label" parent="Rows/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.32, 0.35, 0.4, 1)

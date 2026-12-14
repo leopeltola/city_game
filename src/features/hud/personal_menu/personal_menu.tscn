@@ -27,7 +27,7 @@ grow_vertical = 2
 
 [node name="TabContainer" type="TabContainer" parent="CenterContainer" unique_id=1102267306]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(500, 400)
+custom_minimum_size = Vector2(596, 410)
 layout_mode = 2
 theme_override_constants/tab_separation = 1
 current_tab = 0

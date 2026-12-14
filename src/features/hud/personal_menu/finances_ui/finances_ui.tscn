@@ -2,13 +2,7 @@
 
 [ext_resource type="Script" path="res://src/features/hud/personal_menu/finances_ui/finances_ui.gd" id="1_fin"]
 
-[ext_resource type="StyleBox" path="res://src/features/hud/loan_panel.tres" id="loan"]
-
-[sub_resource type="StyleBoxFlat" id="Track"]
-bg_color = Color(0.35, 0.33, 0.37, 1)
-
-[sub_resource type="StyleBoxFlat" id="Paid"]
-bg_color = Color(0.43, 0.84, 0.65, 1)
+[ext_resource type="PackedScene" path="res://src/features/hud/personal_menu/finances_ui/loan_summary.tscn" id="summary"]
 
 [node name="FinancesUI" type="MarginContainer"]
 offset_right = 354.0
@@ -20,125 +14,91 @@ theme_override_constants/margin_bottom = 16
 script = ExtResource("1_fin")
 metadata/_tab_index = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
+[node name="Content" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 12
 
-[node name="BalanceHeader" type="HBoxContainer" parent="VBoxContainer"]
+[node name="Account" type="HBoxContainer" parent="Content"]
 layout_mode = 2
-theme_override_constants/separation = 25
+theme_override_constants/separation = 12
 
-[node name="BalanceTitle" type="Label" parent="VBoxContainer/BalanceHeader"]
+[node name="Balance" type="VBoxContainer" parent="Content/Account"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Bank account"
+theme_override_constants/separation = 0
 
-[node name="BalanceLabel" type="Label" parent="VBoxContainer/BalanceHeader"]
+[node name="Caption" type="Label" parent="Content/Account/Balance"]
+layout_mode = 2
+text = "Account balance"
+theme_override_colors/font_color = Color(0.32, 0.35, 0.4, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="BalanceLabel" type="Label" parent="Content/Account/Balance"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 32
 text = "0€"
-horizontal_alignment = 2
 
-[node name="Separator" type="ColorRect" parent="VBoxContainer"]
-custom_minimum_size = Vector2(0, 3)
+[node name="Cards" type="ScrollContainer" parent="Content/Account"]
 layout_mode = 2
-color = Color(0.7982593, 0.7982595, 0.7982593, 1)
+custom_minimum_size = Vector2(224, 0)
+horizontal_scroll_mode = 0
 
-[node name="Loan" type="PanelContainer" parent="VBoxContainer"]
-layout_mode = 2
-theme_override_styles/panel = ExtResource("loan")
-
-[node name="Rows" type="VBoxContainer" parent="VBoxContainer/Loan"]
-layout_mode = 2
-theme_override_constants/separation = 5
-
-[node name="Header" type="HBoxContainer" parent="VBoxContainer/Loan/Rows"]
-layout_mode = 2
-
-[node name="Title" type="Label" parent="VBoxContainer/Loan/Rows/Header"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.78, 0.74, 0.67, 1)
-theme_override_font_sizes/font_size = 14
-text = "Mafia loan"
-
-[node name="NoLoan" type="Label" parent="VBoxContainer/Loan/Rows/Header"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.83, 0.81, 0.87, 1)
-theme_override_font_sizes/font_size = 14
-text = "No active loan"
-
-[node name="PaymentRow" type="HBoxContainer" parent="VBoxContainer/Loan/Rows"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_override_constants/separation = 7
-
-[node name="PaymentAmount" type="Label" parent="VBoxContainer/Loan/Rows/PaymentRow"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 24
-
-[node name="LoanDeadline" type="Label" parent="VBoxContainer/Loan/Rows/PaymentRow"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-
-[node name="LoanProgress" type="ProgressBar" parent="VBoxContainer/Loan/Rows"]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(0, 5)
-layout_mode = 2
-theme_override_styles/background = SubResource("Track")
-theme_override_styles/fill = SubResource("Paid")
-show_percentage = false
-
-[node name="LoanDetails" type="HBoxContainer" parent="VBoxContainer/Loan/Rows"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-
-[node name="Borrowed" type="Label" parent="VBoxContainer/Loan/Rows/LoanDetails"]
+[node name="CardsContainer" type="VBoxContainer" parent="Content/Account/Cards"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.78, 0.76, 0.82, 1)
-theme_override_font_sizes/font_size = 13
+size_flags_vertical = 4
 
-[node name="Paid" type="Label" parent="VBoxContainer/Loan/Rows/LoanDetails"]
+[node name="Separator" type="HSeparator" parent="Content"]
+layout_mode = 2
+
+[node name="Columns" type="HBoxContainer" parent="Content"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+
+[node name="Loans" type="VBoxContainer" parent="Content/Columns"]
+layout_mode = 2
+custom_minimum_size = Vector2(254, 0)
+theme_override_constants/separation = 9
+
+[node name="Title" type="Label" parent="Content/Columns/Loans"]
+layout_mode = 2
+text = "Loans"
+theme_override_font_sizes/font_size = 19
+
+[node name="Mafia" parent="Content/Columns/Loans" instance=ExtResource("summary")]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.78, 0.76, 0.82, 1)
-theme_override_font_sizes/font_size = 13
 
-[node name="CardsTitle" type="Label" parent="VBoxContainer"]
-layout_mode = 2
-text = "Debit cards"
-
-[node name="CardsContainer" type="VBoxContainer" parent="VBoxContainer"]
+[node name="Bank" parent="Content/Columns/Loans" instance=ExtResource("summary")]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 4
 
-[node name="Separator2" type="ColorRect" parent="VBoxContainer"]
-custom_minimum_size = Vector2(0, 3)
+[node name="Transactions" type="VBoxContainer" parent="Content/Columns"]
 layout_mode = 2
-color = Color(0.7982593, 0.7982595, 0.7982593, 1)
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
 
-[node name="HistoryTitle" type="Label" parent="VBoxContainer"]
+[node name="Title" type="Label" parent="Content/Columns/Transactions"]
 layout_mode = 2
 text = "Transactions"
+theme_override_font_sizes/font_size = 19
 
-[node name="ScrollContainer" type="ScrollContainer" parent="VBoxContainer"]
+[node name="ScrollContainer" type="ScrollContainer" parent="Content/Columns/Transactions"]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 vertical_scroll_mode = 4
 
-[node name="HistoryContainer" type="VBoxContainer" parent="VBoxContainer/ScrollContainer"]
+[node name="Gutter" type="MarginContainer" parent="Content/Columns/Transactions/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_right = 10
+
+[node name="HistoryContainer" type="VBoxContainer" parent="Content/Columns/Transactions/ScrollContainer/Gutter"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 6
+theme_override_constants/separation = 12

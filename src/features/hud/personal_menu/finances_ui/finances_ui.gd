@@ -4,18 +4,19 @@ extends MarginContainer
 ##
 ## Rebuilds on show and whenever [MoneyManager] reports a change for the local player.
 
-const COLOR_POSITIVE := Color(0.196, 0.612, 0.31)
-const COLOR_NEGATIVE := Color(0.749, 0.243, 0.243)
-const COLOR_MUTED := Color(0.441, 0.441, 0.441)
+const Style := preload("res://src/features/hud/faction_style.gd")
+const COLOR_POSITIVE := Color("#136344")
+const COLOR_NEGATIVE := Color("#982c3e")
+const COLOR_MUTED := Style.MUTED
 
 @onready var _balance_label: Label = %BalanceLabel
-@onready var _loan_progress: ProgressBar = %LoanProgress
-@onready var _loan_deadline: Label = %LoanDeadline
 @onready var _cards_container: VBoxContainer = %CardsContainer
 @onready var _history_container: VBoxContainer = %HistoryContainer
 
 
 func _ready() -> void:
+	%Mafia.configure("Mafia", Style.HAT_ICON, Style.MAFIA, "No active loan")
+	%Bank.configure("Bank", Style.BANK_ICON, Style.BANK, "Unavailable")
 	var timer := Timer.new()
 	add_child(timer)
 	timer.timeout.connect(_refresh_loan)
@@ -55,29 +56,11 @@ func _refresh_loan() -> void:
 
 
 func _show_loan(loan: MafiaLoans.Loan) -> void:
-	%NoLoan.visible = loan == null
-	_loan_progress.visible = loan != null
-	%PaymentRow.visible = loan != null
-	%LoanDetails.visible = loan != null
 	if loan == null:
+		%Mafia.show_status("No active loan")
 		return
-	var total := loan.total
-	_loan_progress.max_value = total
-	_loan_progress.value = loan.paid
-	%Borrowed.text = "Borrowed %s" % MoneyManager.euros(loan.principal)
-	%Paid.text = "Paid %s of %s" % [MoneyManager.euros(loan.paid), MoneyManager.euros(total)]
 	var bill := loan.schedule(loan.elapsed())
-	var clock := "%02d:%02d" % [bill.seconds / 60, bill.seconds % 60]
-	var late: bool = bill.overdue > 0
-	%PaymentAmount.add_theme_color_override("font_color", Color("ffaba0") if late else Color.WHITE)
-	_loan_deadline.add_theme_color_override("font_color",
-		Color("ffd487") if bill.seconds <= MafiaLoans.NOTICE else Color("eeeaf3"))
-	if late:
-		%PaymentAmount.text = "%s overdue" % MoneyManager.euros(bill.overdue)
-		_loan_deadline.text = "%s total in %s" % [MoneyManager.euros(bill.due), clock] if bill.due else "Due now"
-	else:
-		%PaymentAmount.text = MoneyManager.euros(bill.due)
-		_loan_deadline.text = "due in %s" % clock
+	%Mafia.show_payment(loan.principal, loan.paid, loan.total, bill, bill.seconds <= MafiaLoans.NOTICE)
 
 
 func _refresh_if_visible() -> void:
@@ -96,7 +79,7 @@ func _refresh_cards(player_id: int) -> void:
 
 	var ids := MoneyManager.get_card_item_ids(player_id)
 	if ids.is_empty():
-		_cards_container.add_child(_make_label("No debit card.", COLOR_MUTED))
+		_add_card("No debit card")
 		return
 
 	for item_id: int in ids:
@@ -104,7 +87,14 @@ func _refresh_cards(player_id: int) -> void:
 		var text := "Debit card •••• %04d" % number
 		if _card_is_held(player_id, item_id):
 			text += "  (in hand)"
-		_cards_container.add_child(_make_label(text))
+		_add_card(text)
+
+
+func _add_card(text: String) -> void:
+	var label := _make_label(text, COLOR_MUTED)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_cards_container.add_child(label)
 
 
 # True when the card is the local player's actively equipped item.
@@ -134,7 +124,7 @@ func _refresh_history(player_id: int) -> void:
 		var color := COLOR_POSITIVE if amount >= 0 else COLOR_NEGATIVE
 		_history_container.add_child(
 			_make_row(
-				"%s (%s)" % [label, _format_time(time)],
+				_format_time(time), label,
 				sign + MoneyManager.euros(absi(amount)),
 				color,
 			)
@@ -149,11 +139,15 @@ func _make_label(text: String, color: Color = Color(0, 0, 0, 0)) -> Label:
 	return label
 
 
-func _make_row(left_text: String, right_text: String, right_color: Color) -> HBoxContainer:
+func _make_row(time: String, left_text: String, right_text: String, right_color: Color) -> HBoxContainer:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
+	row.add_theme_constant_override("separation", 9)
 
-	var left := _make_label(left_text, COLOR_MUTED)
+	var timestamp := _make_label(time, COLOR_MUTED)
+	timestamp.add_theme_font_size_override("font_size", 14)
+	row.add_child(timestamp)
+	var left := _make_label(left_text)
+	left.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(left)
 

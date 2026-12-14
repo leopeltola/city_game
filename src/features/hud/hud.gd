@@ -111,6 +111,10 @@ func prompt_loan(limit: int, preview: Callable) -> MoneyPrompt.Result:
 	return await %MoneyPrompt.prompt(limit, 0, "Borrow money", preview)
 
 
+func prompt_loan_repayment(limit: int, suggested: int, owed: int) -> MoneyPrompt.Result:
+	return await %MoneyPrompt.prompt(limit, suggested, "", Callable(), owed)
+
+
 func prompt_welfare() -> WelfarePrompt.Result:
 	return await %WelfarePrompt.prompt()
 
