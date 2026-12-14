@@ -29,15 +29,17 @@ func can_interact(id: int) -> bool:
 
 func _preview(amount: int) -> Dictionary:
 	var offer := MafiaLoans.Loan.new(amount)
-	var count := mini(MafiaLoans.COUNT, offer.total)
-	var installment := MoneyManager.euros(roundi(float(offer.total) / count))
-	if offer.total % count != 0:
-		installment = "~" + installment
+	var count := mini(MafiaLoans.COUNT, offer.total) if amount > 0 else MafiaLoans.COUNT
+	var installment := "—"
+	if amount > 0:
+		var prefix := "~" if offer.total % count != 0 else ""
+		installment = prefix + MoneyManager.euros(roundi(float(offer.total) / count)) + " each"
 	return {
-		"schedule": "%d payments, %d min apart" % [count, MafiaLoans.INTERVAL / 60],
-		"title": "Total with %d%% interest" % MafiaLoans.INTEREST_PERCENT,
-		"total": MoneyManager.euros(offer.total),
-		"installment": installment + " each",
+		"schedule": "%d payments" % count,
+		"frequency": "%d min" % (MafiaLoans.INTERVAL / 60),
+		"title": "Total (+%d%%)" % MafiaLoans.INTEREST_PERCENT,
+		"total": MoneyManager.euros(offer.total) if amount > 0 else "—",
+		"installment": installment,
 	}
 
 
@@ -72,4 +74,3 @@ func _request(amount: int, borrowing: bool) -> void:
 		MafiaLoans.borrow(player, amount)
 	else:
 		MafiaLoans.repay(pd.player_id, amount)
-

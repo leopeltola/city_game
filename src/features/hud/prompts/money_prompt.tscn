@@ -49,15 +49,15 @@ select_all_on_focus = true
 [node name="Preview" type="PanelContainer" parent="GameWindow/VBoxContainer"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(335, 0)
+custom_minimum_size = Vector2(238, 0)
 layout_mode = 2
 theme_override_styles/panel = ExtResource("loan")
 
 [node name="Terms" type="GridContainer" parent="GameWindow/VBoxContainer/Preview"]
 layout_mode = 2
 columns = 2
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 6
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 4
 
 [node name="Schedule" type="Label" parent="GameWindow/VBoxContainer/Preview/Terms"]
 unique_name_in_owner = true
@@ -71,7 +71,20 @@ unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 2
 theme_override_colors/font_color = Color(1, 0.83, 0.53, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 17
+
+[node name="FrequencyTitle" type="Label" parent="GameWindow/VBoxContainer/Preview/Terms"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.76, 0.82, 1)
+theme_override_font_sizes/font_size = 14
+text = "Due every"
+
+[node name="Frequency" type="Label" parent="GameWindow/VBoxContainer/Preview/Terms"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 2
+theme_override_colors/font_color = Color(0.94, 0.93, 0.96, 1)
+theme_override_font_sizes/font_size = 14
 
 [node name="TotalTitle" type="Label" parent="GameWindow/VBoxContainer/Preview/Terms"]
 unique_name_in_owner = true

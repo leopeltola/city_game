@@ -53,6 +53,8 @@ func prompt(max_val: int, default: int = 0, title: String = "", preview := Calla
 
 	_max_amount = max_val
 	_preview = preview
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if preview.is_valid() else HORIZONTAL_ALIGNMENT_LEFT
+	$GameWindow/VBoxContainer/HBoxContainer.alignment = BoxContainer.ALIGNMENT_CENTER if preview.is_valid() else BoxContainer.ALIGNMENT_BEGIN
 	line_edit.placeholder_text = "Up to %s" % MoneyManager.euros(max_val) if preview.is_valid() else ""
 	label.text = title if not title.is_empty() else DEFAULT_TITLE
 	line_edit.text = str(default) if default > 0 else ""
@@ -96,11 +98,12 @@ func _on_text_changed(new_text: String) -> void:
 func _update_preview() -> void:
 	var amount := line_edit.text.to_int()
 	ok_button.disabled = _preview.is_valid() and amount <= 0
-	%Preview.visible = _preview.is_valid() and amount > 0
+	%Preview.visible = _preview.is_valid()
 	if not %Preview.visible:
 		return
 	var terms: Dictionary = _preview.call(amount)
 	%Schedule.text = terms.schedule
+	%Frequency.text = terms.frequency
 	%TotalTitle.text = terms.title
 	%Total.text = terms.total
 	%Installment.text = terms.installment

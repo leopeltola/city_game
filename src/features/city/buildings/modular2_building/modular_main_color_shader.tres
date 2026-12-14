@@ -11,16 +11,43 @@ const float TOP_LIGHTEN   = 1.55;
 
 instance uniform vec3 main_color : source_color = vec3(0.85, 0.5, 0.5);
 
-varying float v_world_y;
+uniform sampler2D noise_texture : repeat_enable, filter_linear_mipmap;
+uniform float noise_scale : hint_range(0.01, 10.0) = 0.5;
+uniform float noise_strength : hint_range(0.0, 1.0) = 0.15;
+
+varying vec3 v_world_pos;
+varying vec3 v_world_normal;
 
 void vertex() {
-	v_world_y = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
+	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 }
 
 void fragment() {
-	float t = clamp(v_world_y / gradient_max_height, 0.0, 1.0);
+	// Height gradient
+	float t = clamp(v_world_pos.y / gradient_max_height, 0.0, 1.0);
 	t = smoothstep(0.0, 1.0, t);
-	
+
 	float shading_factor = mix(BOTTOM_DARKEN, TOP_LIGHTEN, t);
-	ALBEDO = main_color * shading_factor;
+
+	// Triplanar blending weights
+	vec3 weights = abs(normalize(v_world_normal));
+	weights = pow(weights, vec3(4.0));
+	weights /= weights.x + weights.y + weights.z;
+
+	// World-space noise sampling
+	vec3 p = v_world_pos * noise_scale;
+
+	float noise_x = texture(noise_texture, p.yz).r;
+	float noise_y = texture(noise_texture, p.xz).r;
+	float noise_z = texture(noise_texture, p.xy).r;
+
+	float noise_value = dot(
+		vec3(noise_x, noise_y, noise_z), weights
+	);
+
+	// Remap noise to a centered brightness multiplier
+	float noise_factor = 1.0 + (noise_value * 2.0 - 1.0) * noise_strength;
+
+	ALBEDO = main_color * shading_factor * noise_factor;
 }"
