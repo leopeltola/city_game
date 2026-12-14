@@ -16,6 +16,7 @@ height = 1.8
 
 [node name="Lender" instance=ExtResource("1_humanoid")]
 script = ExtResource("2_npc")
+faction = &"mafia"
 cash = 0
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]

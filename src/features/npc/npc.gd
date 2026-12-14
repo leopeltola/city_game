@@ -7,6 +7,8 @@ extends Humanoid
 ## The server simulates the NPC (is_local = Net.is_server) so the shared melee/hit RPC
 ## paths replay on every peer automatically; clients only interpolate the transform.
 
+@export var faction: StringName
+
 ## Cash this NPC carries. Dropped as world items when hit.
 @export var cash := 100
 
@@ -98,11 +100,14 @@ func _on_ragdoll_state_changed(active: bool) -> void:
 
 
 ## Virtual hook from Humanoid: runs on every peer, but only the server acts.
-func _on_hit_received(damage: float, _attacker_id: int = 0) -> void:
+func _on_hit_received(damage: float, attacker_id: int = 0) -> void:
 	if not Net.is_server:
 		return
-	else:
-		_drop_cash(roundi(damage * randf_range(1, 8)))
+	if faction != &"" and attacker_id > 0:
+		var attacker := PlayerManager.get_player_by_id(attacker_id)
+		if attacker:
+			attacker.change_trust(faction, -2)
+	_drop_cash(roundi(damage * randf_range(1, 8)))
 
 
 ## Crime label used when a player assaults this NPC.

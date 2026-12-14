@@ -19,6 +19,7 @@ height = 1.8
 
 [node name="Police" unique_id=1073360910 node_paths=PackedStringArray("equipment") instance=ExtResource("1_gmhdh")]
 script = ExtResource("2_pat86")
+faction = &"bankers"
 arrest_range = 2.0
 key_drop_chance = 0.35
 key_renew_seconds = 60.0

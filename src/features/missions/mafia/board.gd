@@ -144,6 +144,7 @@ func _use(id: int, action: int, held: int) -> void:
 	if action == Posting.Action.TRADE:
 		ItemManager.destroy_item(held)
 	var cash := ItemManager.create_item_of_type(&"cash", {&"money": job.reward})
+	data.change_trust(PlayerData.MAFIA, 5)
 	_receive.rpc_id(data.peer_id, cash)
 
 

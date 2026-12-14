@@ -12,6 +12,9 @@ properties/1/replication_mode = 2
 properties/2/path = NodePath(".:peer_id")
 properties/2/spawn = true
 properties/2/replication_mode = 2
+properties/3/path = NodePath(".:faction_trust")
+properties/3/spawn = true
+properties/3/replication_mode = 2
 
 [node name="PlayerData" type="Node" unique_id=322242590]
 script = ExtResource("1_fqo0s")

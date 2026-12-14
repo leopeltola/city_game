@@ -46,9 +46,50 @@ func _ready() -> void:
 		for i in 4:
 			offer.paid = offer.target(i)
 			assert(offer.schedule(i * 300).due == offer.target(i + 1) - offer.paid)
+	_test_trust()
 	assert(await _test_cash())
 	print("Mafia loan tests passed")
 	get_tree().quit()
+
+
+func _test_trust() -> void:
+	var data := PlayerData.new()
+	assert(data.trust(PlayerData.MAFIA) == 0)
+	data.change_trust(PlayerData.MAFIA, 5)
+	data.change_trust(PlayerData.BANKERS, -2)
+	assert(data.trust(PlayerData.MAFIA) == 5)
+	assert(data.trust(PlayerData.BANKERS) == -2)
+	data.change_trust(PlayerData.MAFIA, 1000)
+	assert(data.trust(PlayerData.MAFIA) == PlayerData.TRUST_MAX)
+	data.change_trust(PlayerData.MAFIA, -2000)
+	assert(data.trust(PlayerData.MAFIA) == -50)
+	data.player_id = 42
+	PlayerManager._player_data[42] = data
+	assert(MafiaLoans.loan_limit(42) == 0)
+	data.change_trust(PlayerData.MAFIA, -PlayerData.TRUST_MIN + 20)
+	assert(MafiaLoans.loan_limit(42) == 10000)
+	for role in ["lender", "bounty_fixer", "police"]:
+		var scene := load("res://src/features/npc/%s/%s.tscn" % [role, role]) as PackedScene
+		var npc := scene.instantiate() as Npc
+		npc.cash = 0
+		if role == "police":
+			npc.set("key_drop_chance", 0.0)
+		npc._on_hit_received(1.0, 42)
+		npc._on_hit_received(1.0, 42)
+		npc.free()
+	assert(data.trust(PlayerData.MAFIA) == 12)
+	assert(data.trust(PlayerData.BANKERS) == -6)
+	assert(MafiaLoans.loan_limit(42) == 4000)
+	PlayerManager._player_data.erase(42)
+	data.free()
+	assert(MafiaLoans.limit_for_trust(-10) == 0)
+	assert(MafiaLoans.limit_for_trust(-9) == 4000)
+	assert(MafiaLoans.limit_for_trust(100) == 50000)
+	var previous := 0
+	for threshold in MafiaLoans.LIMITS:
+		assert(MafiaLoans.limit_for_trust(threshold - 1) == previous)
+		previous = MafiaLoans.LIMITS[threshold]
+		assert(MafiaLoans.limit_for_trust(threshold) == previous)
 
 
 func _test_cash() -> bool:

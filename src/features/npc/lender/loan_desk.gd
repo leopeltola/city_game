@@ -14,6 +14,8 @@ func get_prompt(id: int) -> String:
 	var loan := MafiaLoans.get_loan(id)
 	var cash := MoneyManager.get_held_money(id)
 	if loan == null:
+		if MafiaLoans.loan_limit(id) == 0:
+			return "Loan refused: Mafia trust too low"
 		if cash > 0:
 			return "Put cash away to borrow"
 		return "Borrow from the mafia"
@@ -23,8 +25,12 @@ func get_prompt(id: int) -> String:
 
 
 func can_interact(id: int) -> bool:
-	return active and not lender.is_ragdolled and (
-		(MafiaLoans.get_loan(id) != null) == (MoneyManager.get_held_money(id) > 0))
+	if not active or lender.is_ragdolled:
+		return false
+	var cash := MoneyManager.get_held_money(id)
+	if MafiaLoans.get_loan(id) != null:
+		return cash > 0
+	return cash == 0 and MafiaLoans.loan_limit(id) > 0
 
 
 func _preview(amount: int) -> Dictionary:
@@ -48,7 +54,7 @@ func interact(id: int) -> void:
 		return
 	var loan := MafiaLoans.get_loan(id)
 	if loan == null:
-		var result := await HUD.instance.prompt_loan(MafiaLoans.MAX_PRINCIPAL, _preview)
+		var result := await HUD.instance.prompt_loan(MafiaLoans.loan_limit(id), _preview)
 		if not result.cancelled and result.amount > 0:
 			_request.rpc_id(Net.SERVER_ID, result.amount, true)
 	else:

@@ -9,7 +9,23 @@ signal player_name_changed(value: String)
 		player_name_changed.emit(value)
 @export var player_id: int
 @export var peer_id: int
+const TRUST_MIN := -50
+const TRUST_MAX := 100
+const MAFIA := &"mafia"
+const BANKERS := &"bankers"
+
+@export var faction_trust: Dictionary = {}
 var skin_color := Color.WHITE
+
+
+func trust(faction: StringName) -> int:
+	return faction_trust.get(faction, 0)
+
+
+func change_trust(faction: StringName, delta: int) -> void:
+	if not Net.is_server or faction == &"":
+		return
+	faction_trust[faction] = clampi(trust(faction) + delta, TRUST_MIN, TRUST_MAX)
 
 
 func _to_string() -> String:

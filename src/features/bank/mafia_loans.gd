@@ -2,7 +2,9 @@ extends Node
 ## Session loans. Only the server and the borrower keep a copy.
 
 const Briefcase := preload("res://src/features/items/data/briefcase/briefcase_equip.gd")
-const MAX_PRINCIPAL := 4000
+const REFUSAL_TRUST := -10
+# Minimum trust for each loan cap, in ascending order.
+const LIMITS := {REFUSAL_TRUST + 1: 4000, 20: 10000, 40: 20000, 65: 35000, 90: 50000}
 const INTEREST_PERCENT := 20
 const COUNT := 4
 const INTERVAL := 300
@@ -62,9 +64,23 @@ func get_loan(player_id: int) -> Loan:
 	return _loans.get(player_id)
 
 
+func limit_for_trust(score: int) -> int:
+	var limit := 0
+	for threshold in LIMITS:
+		if score < threshold:
+			break
+		limit = LIMITS[threshold]
+	return limit
+
+
+func loan_limit(id: int) -> int:
+	var data := PlayerManager.get_player_by_id(id)
+	return limit_for_trust(data.trust(PlayerData.MAFIA) if data else 0)
+
+
 func borrow(player: Player, amount: int) -> void:
 	var id := player.player_id
-	if amount <= 0 or amount > MAX_PRINCIPAL:
+	if amount <= 0 or amount > loan_limit(id):
 		return
 	if not Net.is_server or _loans.has(id) or MoneyManager.get_held_money(id) > 0:
 		return
