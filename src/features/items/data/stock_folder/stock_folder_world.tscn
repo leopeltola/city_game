@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://dr0q6wsfdhk0h"]
+
+[ext_resource type="Script" uid="uid://dhyfcgqpgydqa" path="res://src/features/items/item_world.gd" id="1"]
+[ext_resource type="Resource" uid="uid://t6qnm3seq1qy" path="res://src/features/items/data/stock_folder/stock_folder.tres" id="2"]
+[ext_resource type="PackedScene" path="res://src/features/items/data/stock_folder/stock_folder_visual.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://cum3c03ptrqm" path="res://src/features/items/world_item_interactable_area.tscn" id="4"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_physics"]
+size = Vector3(0.39088136, 0.49848634, 0.091748044)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_aq33f"]
+size = Vector3(0.41510314, 0.52543944, 0.114672855)
+
+[node name="StockFolderWorld" type="RigidBody3D" unique_id=712176290 node_paths=PackedStringArray("interaction_area")]
+collision_layer = 12
+collision_mask = 9
+script = ExtResource("1")
+type = ExtResource("2")
+interaction_area = NodePath("WorldItemInteractableArea")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1850947834]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.008782949, 0.105737306, 0.00051268935)
+shape = SubResource("BoxShape3D_physics")
+
+[node name="stock_folder" parent="." unique_id=2048902961 node_paths=PackedStringArray("item") instance=ExtResource("3")]
+item = NodePath("..")
+
+[node name="WorldItemInteractableArea" parent="." unique_id=1521480571 instance=ExtResource("4")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldItemInteractableArea" unique_id=1196534410]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.010215756, 0.10168455, 0.0045776293)
+shape = SubResource("BoxShape3D_aq33f")

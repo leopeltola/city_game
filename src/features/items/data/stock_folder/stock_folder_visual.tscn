@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/items/data/stock_folder/stock_folder_visual.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://drcdo4owd61k3" path="res://src/features/items/data/stock_folder/stock_folder.glb" id="2"]
+
+[node name="StockFolderVisual" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="StockName" type="Label3D" parent="."]
+position = Vector3(0, 0.17, 0.05)
+pixel_size = 0.002
+text = "Unassigned"
+
+[node name="StockCount" type="Label3D" parent="."]
+position = Vector3(0, 0.09, 0.05)
+pixel_size = 0.002
+text = "0"

@@ -18,6 +18,7 @@ signal item_destroyed(item_id: int)
 
 
 const _item_types: Dictionary[StringName, ItemType] = {
+	"stock_folder": preload("res://src/features/items/data/stock_folder/stock_folder.tres"),
 	"job_copy": preload("res://src/features/items/data/job_copy/job_copy.tres"),
 	"lock_pick_set": preload("res://src/features/items/data/lock_picking/lock_pick_set/lock_pick_set.tres"),
 	"saxophone": preload("res://src/features/items/data/saxophone/saxophone.tres"),

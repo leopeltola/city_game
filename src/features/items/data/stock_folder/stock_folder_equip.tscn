@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://wvoy4738mjtf"]
+
+[ext_resource type="Script" uid="uid://dy50ad8raajw1" path="res://src/features/items/props/prop_equip.gd" id="1"]
+[ext_resource type="Resource" uid="uid://t6qnm3seq1qy" path="res://src/features/items/data/stock_folder/stock_folder.tres" id="2"]
+[ext_resource type="Script" uid="uid://bd5u41465v87w" path="res://src/features/items/hand_anchor.gd" id="3"]
+[ext_resource type="PackedScene" path="res://src/features/items/data/stock_folder/stock_folder_visual.tscn" id="4"]
+
+[node name="StockFolderEquip" type="Node3D" unique_id=463244807]
+script = ExtResource("1")
+item_type = ExtResource("2")
+idle_animation_override = "cash_idle"
+
+[node name="HeldAnchor" type="Node3D" parent="." unique_id=802450774]
+script = ExtResource("3")
+
+[node name="stock_folder" parent="HeldAnchor" unique_id=719160435 node_paths=PackedStringArray("item") instance=ExtResource("4")]
+item = NodePath("../..")

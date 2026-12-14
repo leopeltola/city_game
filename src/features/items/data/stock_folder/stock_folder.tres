@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemType" format=3 uid="uid://t6qnm3seq1qy"]
+
+[ext_resource type="Script" uid="uid://1v4ix87tn325" path="res://src/features/items/item_type.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://drcdo4owd61k3" path="res://src/features/items/data/stock_folder/stock_folder.glb" id="2"]
+[ext_resource type="Texture2D" uid="uid://dloffoinqlxxo" path="res://icon.svg" id="2_g3gy3"]
+
+[resource]
+script = ExtResource("1")
+name = "stock_folder"
+display_name = "Stock Folder"
+world_item_path = "res://src/features/items/data/stock_folder/stock_folder_world.tscn"
+equip_item_path = "res://src/features/items/data/stock_folder/stock_folder_equip.tscn"
+display_scene = ExtResource("2")
+instance_data = Dictionary[StringName, Variant]({
+&"stock_name": "",
+&"amount": 0
+})
