@@ -56,6 +56,7 @@ var _state_time := 0.0
 ## Latest root bone world position, read in the pose phase and used by the physics-phase
 ## servo so a peer whose rendering lags its physics still converges correctly.
 var _root_pos := Vector3.ZERO
+var _rise_start_pose := Transform3D.IDENTITY
 ## Body orientation at the start of the rise and the upright yaw-only target it eases to.
 ## A vehicle's RemoteTransform3D can leave its full tilt baked into the body, so the rise
 ## levels it over the same blend as the physics -> idle pose instead of snapping upright.
@@ -81,6 +82,7 @@ var _owner: Humanoid:
 ## Runs on every peer via the shared _rpc_get_hit so all clients see the same flop.
 func start(force: Vector3) -> void:
 	var h := _owner
+	h.network_sync.reset()
 	is_ragdolled = true
 	_impact_delay = 0.0
 	_rising = false
@@ -130,7 +132,13 @@ func tick(delta: float) -> void:
 		var t := _rise_progress()
 		if is_instance_valid(_owner.physical_bones):
 			_owner.physical_bones.influence = 1.0 - t
-		_owner.quaternion = _rise_start_rotation.slerp(_rise_target_rotation, t)
+		if not _owner.is_local and not _owner.network_sync.disabled:
+			# Keep local bounce through the flop, then close any separation
+			# while the physical skeleton fades into the standing pose.
+			var playback := _owner.network_sync.sample_pose()
+			_owner.global_transform = _rise_start_pose.interpolate_with(playback, t)
+		else:
+			_owner.quaternion = _rise_start_rotation.slerp(_rise_target_rotation, t)
 		if _owner.is_local:
 			_owner.network_rotation = _owner.global_rotation
 		if t >= 1.0:
@@ -208,6 +216,7 @@ func _on_pose_ready() -> void:
 func _begin_rise() -> void:
 	var h := _owner
 	h.velocity = Vector3.ZERO
+	_rise_start_pose = h.global_transform
 	# Remember the inherited tilt (e.g. from a vehicle's RemoteTransform3D) and ease it
 	# to a yaw-only orientation over the rise, matching the physics -> idle blend below.
 	_rise_start_rotation = h.quaternion

@@ -157,5 +157,28 @@ func _ready() -> void:
 	sync.predict_knockback(Vector3.LEFT * 14.0, 3)
 	sync.interpolate()
 	assert(actor.position.is_equal_approx(actor.network_position))
+	_test_ragdoll_recovery(actor, dt)
 	print("Actor motion passed")
 	get_tree().quit()
+
+
+func _test_ragdoll_recovery(actor: Humanoid, dt: float) -> void:
+	actor.is_local = false
+	actor.ragdoll.ragdoll_duration = dt
+	actor.ragdoll.start(Vector3.ZERO)
+	# Simulate a local bounce ending two metres from the owner's landing.
+	var landing := actor.network_position
+	actor.global_position = landing + Vector3.LEFT * 2.0
+	actor._physics_process(dt)
+	var previous := actor.global_position
+	for i in range(1, 31):
+		if i % 2 == 0:
+			actor.network_tick += 2
+			actor.network_position = landing + Vector3.RIGHT * i * dt
+		actor._physics_process(dt)
+		var step := actor.global_position.x - previous.x
+		assert(step >= 0.0 and step < 0.22)
+		if i >= 19:
+			assert(absf(step - dt) < 0.001)
+		previous = actor.global_position
+	assert(not actor.is_ragdolled)

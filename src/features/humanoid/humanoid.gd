@@ -124,11 +124,9 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	hittable_area_col_shape.disabled = is_ragdolled # Can't be hit if ragdolled
 	if is_ragdolled:
-		# The physics ragdoll simulates on every peer (started through the shared
-		# _rpc_get_hit), so each peer sees the same flop. ActorRagdoll owns the whole
-		# flop/rise timeline and the origin tracking; while flopped the normal transform
-		# interpolation is skipped so it cannot fight the local simulation.
-		network_sync.reset()
+		# The rise samples the same timeline that on-foot movement resumes.
+		if is_local:
+			network_tick = Engine.get_physics_frames()
 		ragdoll.tick(delta)
 		return
 

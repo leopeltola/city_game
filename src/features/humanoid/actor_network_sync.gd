@@ -18,6 +18,7 @@ class Snapshot:
 @onready var _sync: MultiplayerSynchronizer = %MultiplayerSynchronizer
 var _samples: Array[Snapshot] = []
 var _play_tick := 0
+var _timeline_restarted := false
 var _push_target := Vector3.ZERO
 var _push_offset := Vector3.ZERO
 var _push_age := 0.0
@@ -83,6 +84,16 @@ func interpolate() -> void:
 	if disabled:
 		return
 	var h := owner as Humanoid
+	h.global_transform = sample_pose()
+	if _timeline_restarted:
+		h.reset_physics_interpolation()
+
+
+## Advance the buffer without moving the body, so recovery can use the
+## exact pose that normal movement will continue from on the next tick.
+func sample_pose() -> Transform3D:
+	var h := owner as Humanoid
+	_timeline_restarted = false
 	var interval := maxi(1, roundi(_sync.replication_interval * Engine.physics_ticks_per_second))
 	var delay := roundi(interval * buffer_intervals)
 	if _samples.is_empty() or h.network_tick > _samples[-1].tick:
@@ -94,9 +105,8 @@ func interpolate() -> void:
 				_push_id = 0
 			_samples.assign([incoming])
 			_play_tick = incoming.tick - delay
-			h.global_transform = incoming.pose
-			h.reset_physics_interpolation()
-			return
+			_timeline_restarted = true
+			return incoming.pose
 		_samples.append(incoming)
 
 	# Play one tick per step. Bound backlog after stalls and never extrapolate.
@@ -114,4 +124,4 @@ func interpolate() -> void:
 		pose = a.pose.interpolate_with(b.pose, weight)
 	if _push_id != 0:
 		pose.origin = _preview_push(h, pose, played_hit)
-	h.global_transform = pose
+	return pose
