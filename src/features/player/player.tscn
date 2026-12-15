@@ -109,6 +109,9 @@ bone_idx = 6
 [node name="@PhysicalBoneSimulator3D@32389" type="PhysicalBoneSimulator3D" parent="Visual/guy/Armature/Skeleton3D" parent_id_path=PackedInt32Array(119801285, 1225814220) index="10" unique_id=1735936736]
 unique_name_in_owner = true
 
+[node name="ActorNetworkSync" parent="." index="20" unique_id=670992623]
+buffer_intervals = 1.5
+
 [node name="PlayerSynchronizer" type="MultiplayerSynchronizer" parent="." index="22" unique_id=1903866197]
 replication_config = SubResource("SceneReplicationConfig_3v8pm")
 
@@ -205,6 +208,9 @@ text = "Player Name"
 unique_name_in_owner = true
 transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, -0.005447626, 0, -0.09716058)
 emitting = false
+
+[node name="MultiplayerSynchronizer" parent="." index="29" unique_id=215648110]
+replication_interval = 0.03333333333333333
 
 [node name="EquipHost" type="Node" parent="." index="31" unique_id=234881736 node_paths=PackedStringArray("player", "_equip_root", "_right_equip_slot", "_left_equip_slot")]
 script = ExtResource("12_equip")

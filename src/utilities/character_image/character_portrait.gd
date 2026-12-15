@@ -19,6 +19,8 @@ var _original_overlays: Dictionary[MeshInstance3D, Material] = {}
 
 
 func _ready() -> void:
+	# The preview needs animation but never runs movement or network playback.
+	_model.set_physics_process(false)
 	# The portrait model is not spawned through a MultiplayerSpawner, so its
 	# synchronizer would try to replicate a node no other peer knows about.
 	for child in _model.get_children():

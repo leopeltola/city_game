@@ -75,6 +75,7 @@ const STAGGER_EFFECT_ID := &"stagger"
 ## before _ready) leaves a finite value behind, so _ready can tell the two apart.
 var network_position: Vector3 = Vector3.INF
 var network_rotation: Vector3 = Vector3.INF
+var network_tick := 0
 
 ## Marks whether the actor is ragdolled, blocks actions etc.
 var is_ragdolled: bool:
@@ -129,12 +130,13 @@ func _physics_process(delta: float) -> void:
 		return
 
 	if not is_local:
-		network_sync.interpolate(delta)
+		network_sync.interpolate()
 		return
 
 	_update_locomotion()
 	locomotion.step(delta)
 
+	network_tick = Engine.get_physics_frames()
 	network_position = global_position
 	network_rotation = global_rotation
 
