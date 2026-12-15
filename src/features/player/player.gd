@@ -21,10 +21,10 @@ var player_data: PlayerData:
 @export_range(0.0, 1.0) var riding_head_look_weight: float = 0.25
 
 # The mounted view is aimed down enough to keep the handlebars in frame.
-const RIDING_LOOK_CENTER := deg_to_rad(-15.0)
+const RIDING_LOOK_CENTER := deg_to_rad(-5.0)
 const RIDING_LOOK_DOWN := deg_to_rad(24.0)
 const RIDING_PULL_UP := deg_to_rad(105.0)
-const RIDING_VIEW_LEAD := deg_to_rad(5.0)
+const RIDING_VIEW_LEAD := deg_to_rad(15.0)
 
 @export_group("Stamina")
 @export var max_stamina: float = 100.0
