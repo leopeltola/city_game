@@ -14,7 +14,7 @@ extends ItemEquip
 ##    Everything else (animation, flags, modifiers) is replayed on every peer via the
 ##    same RPCs that started the action.
 ##  - Attacks are picked through _pick_attack_index() so a weapon can alternate
-##    swings (fists left/right) or choose by condition (future sprint shove).
+##    swings (fists left/right).
 
 enum Phase { NONE, ATTACKING, GUARDING }
 
@@ -46,7 +46,7 @@ const MeleeImpact := preload("res://src/features/items/melee/melee_impact.gd")
 @export var buffer_attack_input := false
 
 ## When non-empty, RMB enters a timed guard that plays [guard_animation] and sets
-## is_blocking while it lasts (legacy bat behavior). Empty disables RMB.
+## is_blocking while it lasts (legacy bat behavior). Subclasses can override _request_secondary() for other actions.
 @export var guard_animation := ""
 @export var guard_look_drag_multiplier := 0.3
 @export var guard_start_blend := 0.1
@@ -170,24 +170,18 @@ func _request_attack() -> void:
 		if buffer_attack_input:
 			_pending_attack = true
 		return
-	if _phase != Phase.NONE:
-		return
-	var index := _pick_attack_index()
-	if index < 0 or index >= attacks.size():
-		return
-	if not player.consume_stamina(attacks[index].stamina_cost):
-		return
-	_rpc_do_attack.rpc(index)
+	try_attack()
 
 
-## Triggers an attack without input handling. Used by AI-driven actors (e.g. the
-## police baton). Returns true if a swing was started.
-func try_attack() -> bool:
+## Starts a specific attack or picks the next primary swing when no index is given.
+## Returns false if the actor cannot start the swing.
+func try_attack(index: int = -1) -> bool:
 	if attacks.is_empty() or player == null or player.is_action_locked():
 		return false
 	if _phase != Phase.NONE:
 		return false
-	var index := _pick_attack_index()
+	if index == -1:
+		index = _pick_attack_index()
 	if index < 0 or index >= attacks.size():
 		return false
 	if not player.consume_stamina(attacks[index].stamina_cost):

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="MeleeAttack" load_steps=2 format=3]
+
+[ext_resource type="Script" uid="uid://5l4gglq2gdgl" path="res://src/features/items/melee/melee_attack.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+animation = "shove"
+hands = Array[int]([0, 1])
+damage = 0.0
+knockback_force = 14.0
+stamina_cost = 15.0
+interrupts_target = true
+ragdoll = false
+move_speed_multiplier = 0.8
+look_drag_multiplier = 0.7
+stagger_on_hit = false

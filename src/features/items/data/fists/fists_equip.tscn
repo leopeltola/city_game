@@ -6,6 +6,7 @@
 [ext_resource type="AudioStream" uid="uid://cra7rulka3umi" path="res://src/features/items/data/fists/punch_air_swoosh.wav" id="3_nj7ri"]
 [ext_resource type="Resource" path="res://src/features/items/data/fists/punch_left.tres" id="4_left"]
 [ext_resource type="Resource" path="res://src/features/items/data/fists/punch_right.tres" id="5_right"]
+[ext_resource type="Resource" path="res://src/features/items/data/fists/shove.tres" id="7_shove"]
 [ext_resource type="Script" uid="uid://5l4gglq2gdgl" path="res://src/features/items/melee/melee_attack.gd" id="6_attack"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_kpc5l"]
@@ -21,7 +22,7 @@ script = ExtResource("1_fists")
 hit_sound = SubResource("AudioStreamRandomizer_kpc5l")
 attack_sound = ExtResource("3_nj7ri")
 attack_sound_volume_db = -31.0
-attacks = Array[ExtResource("6_attack")]([ExtResource("4_left"), ExtResource("5_right")])
+attacks = Array[ExtResource("6_attack")]([ExtResource("4_left"), ExtResource("5_right"), ExtResource("7_shove")])
 buffer_attack_input = true
 idle_animation_override = "fists_up_idle"
 

@@ -73,7 +73,8 @@ func _on_hit_received(damage: float, attacker_id: int = 0) -> void:
 	super(damage, attacker_id)
 	if not Net.is_server:
 		return
-	_try_drop_key()
+	if damage > 0.0:
+		_try_drop_key()
 	if attacker_id <= 0:
 		return
 	var attacker: Player = PlayerManager.get_player_node_by_id(attacker_id)
