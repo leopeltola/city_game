@@ -18,6 +18,12 @@ const RAGDOLL_LAYER := 8
 ## World layers the bones collide with while flopped: environment and road.
 const WORLD_LAYER := 1
 const ROAD_LAYER := 7
+const IMPACT_SOUND := preload("res://src/features/humanoid/assets/audio/ragdoll_impact.tres")
+const MIN_IMPACT_SPEED := 2.4
+const FULL_IMPACT_SPEED := 8.0
+const IMPACT_COOLDOWN := 0.32
+
+var _impact_delay := 0.0
 
 @export_group("Ragdoll")
 ## How long a ragdolled victim stays flopped before standing back up
@@ -76,6 +82,7 @@ var _owner: Humanoid:
 func start(force: Vector3) -> void:
 	var h := _owner
 	is_ragdolled = true
+	_impact_delay = 0.0
 	_rising = false
 	_state_time = 0.0
 	_root_pos = h.global_position
@@ -129,11 +136,54 @@ func tick(delta: float) -> void:
 		if t >= 1.0:
 			_finish_rise()
 		return
+	if is_instance_valid(_owner.physical_bones):
+		_tick_impacts(_owner.physical_bones, delta)
 	if _state_time >= ragdoll_duration:
 		_begin_rise()
 		return
 	if not _owner.is_local:
 		_servo_root_to_sync(_root_pos, delta)
+
+
+## Jolt reports velocities at the contact before resolving it. Only closing speed
+## along the surface normal counts, so sliding and resting stay quiet.
+func _tick_impacts(simulator: PhysicalBoneSimulator3D, delta: float) -> void:
+	_impact_delay -= delta
+	# Treat staggered limb contacts as one landing.
+	if _impact_delay > 0.0:
+		return
+	var strongest := MIN_IMPACT_SPEED
+	var point := Vector3.ZERO
+	for bone in simulator.get_children():
+		if not bone is PhysicalBone3D:
+			continue
+		var state := PhysicsServer3D.body_get_direct_state(bone.get_rid())
+		if state == null:
+			continue
+		for i in state.get_contact_count():
+			var relative := state.get_contact_collider_velocity_at_position(i) - state.get_contact_local_velocity_at_position(i)
+			var speed := relative.dot(state.get_contact_local_normal(i))
+			if speed > strongest:
+				strongest = speed
+				point = state.get_contact_local_position(i)
+
+	if strongest <= MIN_IMPACT_SPEED:
+		return
+	_impact_delay = IMPACT_COOLDOWN
+	var strength := clampf(inverse_lerp(MIN_IMPACT_SPEED, FULL_IMPACT_SPEED, strongest), 0.0, 1.0)
+	var sound := AudioStreamPlayer3D.new()
+	sound.stream = IMPACT_SOUND
+	sound.bus = &"Sfx"
+	sound.unit_size = 2.0
+	sound.max_distance = 22.0
+	sound.volume_db = linear_to_db(lerpf(0.035, 0.8, strength))
+	# The local camera follows the head and can be inches from the impact.
+	sound.max_db = sound.volume_db
+	sound.top_level = true
+	add_child(sound)
+	sound.global_position = point
+	sound.finished.connect(sound.queue_free)
+	sound.play()
 
 
 ## Physical bone modifier callback, run once the final physics pose for the frame has
@@ -298,6 +348,7 @@ func set_bone_collision(active: bool) -> void:
 		if bone is PhysicalBone3D:
 			bone.collision_layer = 0
 			bone.collision_mask = 0
+			PhysicsServer3D.body_set_max_contacts_reported(bone.get_rid(), 4 if active else 0)
 			if active:
 				bone.set_collision_layer_value(RAGDOLL_LAYER, true)
 				bone.set_collision_mask_value(WORLD_LAYER, true)
