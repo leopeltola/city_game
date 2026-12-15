@@ -76,6 +76,9 @@ const STAGGER_EFFECT_ID := &"stagger"
 var network_position: Vector3 = Vector3.INF
 var network_rotation: Vector3 = Vector3.INF
 var network_tick := 0
+## Published with the first pose simulated after contact.
+var network_hit_id := 0
+var _pending_hit_id := 0
 
 ## Marks whether the actor is ragdolled, blocks actions etc.
 var is_ragdolled: bool:
@@ -137,6 +140,7 @@ func _physics_process(delta: float) -> void:
 	locomotion.step(delta)
 
 	network_tick = Engine.get_physics_frames()
+	network_hit_id = _pending_hit_id
 	network_position = global_position
 	network_rotation = global_rotation
 
@@ -238,7 +242,10 @@ func get_hit(
 	ragdoll: bool = false,
 	attacker_id: int = 0,
 ) -> void:
-	_rpc_get_hit.rpc(damage, force, interrupt, ragdoll, attacker_id)
+	var hit_id := randi_range(1, 2147483647) if not ragdoll and not force.is_zero_approx() else 0
+	_rpc_get_hit.rpc(damage, force, interrupt, ragdoll, attacker_id, hit_id)
+	if hit_id != 0:
+		network_sync.predict_knockback(force, hit_id)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -248,7 +255,10 @@ func _rpc_get_hit(
 	interrupt: bool,
 	ragdoll: bool,
 	attacker_id: int,
+	hit_id: int,
 ) -> void:
+	if is_local and hit_id != 0:
+		_pending_hit_id = hit_id
 	velocity += force
 	_apply_hit_slow(damage)
 	_on_hit_received(damage, attacker_id)
