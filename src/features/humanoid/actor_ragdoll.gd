@@ -27,9 +27,9 @@ var _impact_delay := 0.0
 
 @export_group("Ragdoll")
 ## How long a ragdolled victim stays flopped before standing back up
-@export var ragdoll_duration := 1.5
+@export var ragdoll_duration := 1.2
 ## How long the physics -> idle blend takes while standing back up
-@export var ragdoll_rise_duration := 0.3
+@export var ragdoll_rise_duration := 0.6
 ## Multiplier on the incoming knockback force applied to the ragdoll's root bone
 @export var ragdoll_impulse_scale := 1.0
 ## Multiplier on the root impulse applied to the head so it snaps back too
