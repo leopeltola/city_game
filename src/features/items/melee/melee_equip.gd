@@ -360,9 +360,9 @@ func _resolve_hit(collider: Object, contact: Vector3) -> void:
 		_rpc_play_sfx.rpc("block")
 		return
 
-	var target3d := target as Node3D
-	var force := (target3d.global_position - player.global_position).normalized() * attack.knockback_force
-	force.y += 2.0
+	# Sample aim at contact so turning during the wind-up redirects the hit.
+	var aim := player.sight_pivot if player.sight_pivot != null else player
+	var force := -aim.global_basis.z.normalized() * attack.knockback_force
 	var player_id = player.get("player_id")
 	var attacker_id: int = player_id if player_id != null else 0
 	target.get_hit(attack.damage, force, attack.interrupts_target, attack.ragdoll, attacker_id)

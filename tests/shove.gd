@@ -31,8 +31,8 @@ func _ready() -> void:
 	fists.hit_sound = null
 
 	var target := _spawn_actor()
-	target.position = Vector3.FORWARD
-	target.animator.play_action("bat_attack")
+	# Off-center contact should not steer the impulse toward the target's root.
+	target.position = Vector3(0.1, 0.0, -0.9)
 
 	fists._request_attack()
 	assert(actor.animator.current_override() == "fists_up_punch_left")
@@ -40,22 +40,31 @@ func _ready() -> void:
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_RIGHT
 	click.pressed = true
-	fists._unhandled_input(click)
-	assert(actor.animator.current_override() == "shove")
-	assert(Combat.item_drop_chance(fists._active_attack.damage) == 0.0)
-
 	var animation := actor.animator.anim_player
 	animation.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-	for frame in 40:
-		animation.advance(1.0 / 60.0)
-		await get_tree().physics_frame
-		if frame == 22:
-			assert(fists._hit_shapes.all(func(sc): return sc.enabled))
-	assert(fists._hit_shapes.all(func(sc): return not sc.enabled))
-	assert(target.animator.current_override() == "stagger")
-	assert(not target.is_ragdolled)
-	assert(is_equal_approx(target.velocity.z, -14.0))
-	animation.advance(1.0)
+	for pitch: float in [0.0, 60.0, -30.0]:
+		target.velocity = Vector3.ZERO
+		target.animator.play_action("bat_attack")
+		fists._unhandled_input(click)
+		assert(actor.animator.current_override() == "shove")
+		assert(Combat.item_drop_chance(fists._active_attack.damage) == 0.0)
+		# First exercise the NPC fallback, then change player aim during wind-up.
+		if pitch != 0.0:
+			if actor.sight_pivot == null:
+				actor.sight_pivot = Node3D.new()
+				actor.add_child(actor.sight_pivot)
+			actor.sight_pivot.rotation.x = deg_to_rad(pitch)
+		for frame in 40:
+			animation.advance(1.0 / 60.0)
+			await get_tree().physics_frame
+			if frame == 22:
+				assert(fists._hit_shapes.all(func(sc): return sc.enabled))
+		assert(fists._hit_shapes.all(func(sc): return not sc.enabled))
+		assert(target.animator.current_override() == "stagger")
+		assert(not target.is_ragdolled)
+		var expected := Vector3.FORWARD.rotated(Vector3.RIGHT, deg_to_rad(pitch)) * 14.0
+		assert(target.velocity.is_equal_approx(expected))
+		animation.advance(1.0)
 	fists._request_attack()
 	assert(actor.animator.current_override() == "fists_up_punch_right")
 	print("Shove passed")

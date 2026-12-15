@@ -18,7 +18,7 @@ extends Resource
 @export var hands: Array[HandAnchor.HandSide] = [HandAnchor.HandSide.RIGHT]
 ## Damage dealt by this attack.
 @export var damage := 25.0
-## Horizontal knockback applied away from the attacker (plus a fixed upward lift).
+## Knockback along the attacker's aim direction at contact.
 @export var knockback_force := 10.0
 
 ## Stamina spent to start this attack. Checked and consumed on the requesting peer.

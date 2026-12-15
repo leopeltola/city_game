@@ -20,6 +20,8 @@ var is_sprinting := false
 var is_local := false
 ## The local player's camera (players only). The ragdoll follows it while down.
 var camera: Camera3D = null
+## Player aim before camera shake. Actors without a sight pivot attack straight ahead.
+@onready var sight_pivot := get_node_or_null("%SightPivot") as Node3D
 
 ## Transparent selects a stable tint for actors placed directly in a scene.
 @export var skin_color := Color.TRANSPARENT:

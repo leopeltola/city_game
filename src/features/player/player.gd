@@ -73,7 +73,6 @@ var _arrival_sent := false
 ## Local pathfinding helper used only while being escorted.
 @onready var nav_agent: NavigationAgent3D = %NavigationAgent3D
 
-@onready var sight_pivot: Node3D = %SightPivot
 @onready var _head_look := skeleton.get_node_or_null("LookAtModifier3D") as LookAtModifier3D
 @onready var _head_look_weight: float = _head_look.influence if _head_look != null else 0.0
 
