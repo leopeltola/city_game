@@ -230,6 +230,8 @@ func _rpc_request_modify_item_data(item_id: int, key: StringName, value: Variant
 	if not item_data:
 		return
 	var type: ItemType = get_item_type(item_data["type"])
+	if key == &"condition" and type.name == "lock_pick_set":
+		return # Only the server can apply wear.
 	if not type.validate_instance_data_key(key, value):
 		return
 	_rpc_apply_item_data.rpc(item_id, key, value)
@@ -292,3 +294,12 @@ func get_item_type(item_type_name: StringName) -> ItemType:
 func generate_id() -> int:
 	_id_count += 1
 	return (multiplayer.get_unique_id() << 32) | _id_count
+
+
+func apply_pick_wear(item_id: int, remaining: float) -> void:
+	if not Net.is_server or get_item_data(item_id, "type") != &"lock_pick_set":
+		return
+	if remaining <= 0:
+		destroy_item(item_id)
+	elif remaining < get_item_data(item_id, "condition", 100.0):
+		_rpc_apply_item_data.rpc(item_id, &"condition", remaining)

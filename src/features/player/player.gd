@@ -4,6 +4,8 @@ extends Humanoid
 ## mouse-look, the camera, stamina, HUD wiring and the full slot inventory on top of
 ## the shared Humanoid base.
 
+signal struck
+
 @export var jump_sfx: AudioStream
 
 @export var player_id := 0:
@@ -271,6 +273,7 @@ func has_stamina(amount: float) -> bool:
 
 
 func _on_hit_received(damage: float, _attacker_id: int = 0) -> void:
+	struck.emit()
 	if not is_local:
 		return
 	if randf() < Combat.item_drop_chance(damage):

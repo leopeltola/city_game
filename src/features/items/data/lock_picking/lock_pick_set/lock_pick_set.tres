@@ -12,3 +12,4 @@ world_item_path = "res://src/features/items/data/lock_picking/lock_pick_set/lock
 equip_item_path = "res://src/features/items/data/lock_picking/lock_pick_set/lock_pick_set_equip.tscn"
 display_scene = ExtResource("2")
 icon = ExtResource("2_bkemu")
+instance_data = Dictionary[StringName, Variant]({&"condition": 100.0})

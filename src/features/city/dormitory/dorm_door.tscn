@@ -67,6 +67,9 @@ _data = {
 properties/0/path = NodePath(".:owner_id")
 properties/0/spawn = true
 properties/0/replication_mode = 1
+properties/1/path = NodePath(".:locked")
+properties/1/spawn = true
+properties/1/replication_mode = 2
 
 [node name="DormDoor" type="Node3D" unique_id=2109936884 node_paths=PackedStringArray("door_handle", "door_lock")]
 script = ExtResource("1_6mkra")

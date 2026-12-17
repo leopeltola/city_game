@@ -119,8 +119,8 @@ func prompt_welfare() -> WelfarePrompt.Result:
 	return await %WelfarePrompt.prompt()
 
 
-func prompt_lockpick() -> bool:
-	return await %LockPickPrompt.prompt()
+func prompt_lockpick(lock: Node, mechanism: RefCounted) -> void:
+	%LockPickPrompt.begin(lock, mechanism)
 
 
 ## Returns true while the money prompt is on screen.

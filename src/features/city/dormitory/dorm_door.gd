@@ -5,11 +5,19 @@ extends Node3D
 const DOOR_SFX: AudioStream = preload("res://assets/sfx/kenney_impacts/impactWood_medium_000.ogg")
 const CASH_SFX: AudioStream = preload("res://assets/sfx/slot_machine/cash_register.ogg")
 
-@export var owner_id: int
+@export var owner_id: int:
+	set(value):
+		owner_id = value
+		if is_node_ready():
+			_update_claim()
 @export var door_handle: Node3D
 @export var door_lock: Node3D
 
-var price: int = 50000
+const Profile = preload("res://src/features/crime/lock_picking/lock_profile.gd")
+@export var lock_profile: Profile = Profile.new()
+var picking := preload("res://src/features/crime/lock_picking/pick_session.gd").new()
+
+var price: int = 1000
 
 var is_open = false
 var locked = false
@@ -18,6 +26,10 @@ var locked = false
 
 
 func _ready():
+	_update_claim()
+	picking.name = "Picking"
+	add_child(picking)
+	picking.unlocked.connect(func(): locked = false)
 	door_handle.interacted.connect(_on_interacted)
 	door_lock.interacted.connect(_on_lock_used)
 
@@ -30,7 +42,6 @@ func get_price():
 	return price
 
 
-
 func _on_interacted(player_id: int) -> void:
 	if owner_id > 0 and not locked:
 		_rpc_request_open.rpc_id(1)
@@ -40,35 +51,20 @@ func _on_interacted(player_id: int) -> void:
 			_rpc_request_claim.rpc_id(1, player_id)
 
 
-
-func attempt_lock_pick(player_id : int) -> void:
-	CrimeManager.add_guilt(player_id, "Burglary", 90, 200)
-	var is_success = await HUD.instance.prompt_lockpick()
-	print("IS IT SUCCESS? RESULT: ",is_success)
-	if is_success:
-		_rpc_request_lock.rpc_id(1)
-
 func _on_lock_used(player_id: int) -> void:
-	if player_id != owner_id:
-		var player: Player = PlayerManager.get_player_node_by_id(player_id)
-		var item: ItemEquip = player.get_equipped_item()
-		if locked and item and item.item_type and item.item_type.name == "lock_pick_set":
-			attempt_lock_pick(player_id)
-	else:
+	if player_id == owner_id:
 		_rpc_request_lock.rpc_id(1)
+	elif locked:
+		picking.request()
 
 
 @rpc("any_peer", "reliable", "call_local")
 func _rpc_request_lock():
-	if locked:
-		_rpc_sync_lock.rpc(false)
-	else:
-		_rpc_sync_lock.rpc(true)
-
-
-@rpc("authority", "reliable", "call_local")
-func _rpc_sync_lock(new_state):
-	locked = new_state
+	if not multiplayer.is_server() or is_open:
+		return
+	var user: PlayerData = PlayerManager.get_player_by_peer_id(multiplayer.get_remote_sender_id())
+	if user and user.player_id == owner_id:
+		locked = not locked
 
 
 @rpc("any_peer", "reliable")
@@ -80,16 +76,16 @@ func _rpc_request_claim(claimer_id):
 @rpc("authority", "reliable", "call_local")
 func _rpc_sync_claim(claimer_id):
 	owner_id = claimer_id
-	if door_handle:
-		door_handle.claimed = true
-		door_lock.claimed = true
-	else:
-		push_error("Dorm door didn't find door handle! Multiplayer id: ", multiplayer.get_unique_id())
+
+
+func _update_claim() -> void:
+	door_handle.claimed = owner_id > 0
+	door_lock.claimed = owner_id > 0
 
 
 @rpc("any_peer", "reliable")
 func _rpc_request_open() -> void:
-	if not is_multiplayer_authority():
+	if not is_multiplayer_authority() or locked:
 		return
 	_open_door()
 
@@ -114,6 +110,7 @@ func _open_door() -> void:
 @rpc("authority", "call_local", "reliable")
 func _rpc_set_door(open: bool) -> void:
 	is_open = open
+	door_lock.set_open(open)
 	Audio.play_sfx_3d(DOOR_SFX, global_position, -4.0, 25.0)
 	if open:
 		animation_player.play("open")
