@@ -44,10 +44,10 @@ func _handle_use(player_id: int, _inventory: PlayerInventory) -> bool:
 		_rpc_destroy_world_item.rpc_id(1)
 
 	if not has_right_to_pick_up(player_id):
-		CrimeManager.add_guilt(player_id, "Stole %s" % type.display_name, 90, 100 + stolen)
+		CrimeManager.add_guilt(player_id, "Stole %s" % type.display_name, 90, 100 + _cash_guilt(stolen))
 	return true
 
 
-## A plain cash stack is worth only its money when stolen (no flat 100€ on top).
+## Plain cash pickups have no flat item penalty.
 func _theft_guilt() -> int:
-	return int(ItemManager.get_item_data(item_id, "money", 0))
+	return _cash_guilt(int(ItemManager.get_item_data(item_id, "money", 0)))

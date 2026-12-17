@@ -4,6 +4,8 @@ extends RigidBody3D
 ## grace window). Subclasses hook [method _handle_use] to consume/transform the item
 ## instead of pocketing it (a briefcase scooping cash, sauce onto a pizza).
 
+const CASH_GUILT_THRESHOLD := 1_000
+
 @export var type: ItemType = null
 @export var interaction_area: Interactable = null
 @export var debug_label: Label3D = null
@@ -173,10 +175,16 @@ func _handle_use(_player_id: int, _inventory: PlayerInventory) -> bool:
 	return false
 
 
-## Guilt (€) added when this item is stolen: the flat 100€ crime cost, plus any money
-## the item itself carries.
+## The item penalty is separate from the guilt for any cash inside.
 func _theft_guilt() -> int:
-	return 100 + int(ItemManager.get_item_data(item_id, "money", 0))
+	return 100 + _cash_guilt(int(ItemManager.get_item_data(item_id, "money", 0)))
+
+
+## Match face value and slope at the threshold, then taper off logarithmically.
+static func _cash_guilt(amount: int) -> int:
+	if amount <= CASH_GUILT_THRESHOLD:
+		return maxi(amount, 0)
+	return roundi(CASH_GUILT_THRESHOLD * (1.0 + log(float(amount) / CASH_GUILT_THRESHOLD)))
 
 
 ## The inventory of the acting player, or null when the actor can't hold items.
