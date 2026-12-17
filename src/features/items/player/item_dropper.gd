@@ -31,6 +31,17 @@ func drop_active_item() -> void:
 		return
 
 	drop_in_front(item_id)
+	if ItemManager.get_item_data(item_id, "money", 0) > 0:
+		_record_cash_drop()
+		if Net.is_client:
+			_record_cash_drop.rpc_id(1)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _record_cash_drop() -> void:
+	var pd: PlayerData = PlayerManager.get_player_by_peer_id(get_multiplayer_authority())
+	if pd:
+		pd.welfare.dropped_ms = Time.get_ticks_msec()
 
 
 ## Spawns an item already removed from the player's inventory or outfit.
@@ -107,6 +118,7 @@ func drop_money_amount(item_id: int, amount: int) -> void:
 	if Net.is_server:
 		_server_split_money_drop(item_id, amount, get_drop_position())
 	elif Net.is_client:
+		_record_cash_drop()
 		_server_split_money_drop.rpc_id(1, item_id, amount, get_drop_position())
 
 
@@ -119,6 +131,7 @@ func _server_split_money_drop(item_id: int, amount: int, position: Vector3) -> v
 	if total <= 0 or amount <= 0 or amount > total:
 		return
 
+	_record_cash_drop()
 	ItemManager.set_and_sync_item_data(item_id, "money", total - amount)
 	var dropped_id: int = ItemManager.create_item_of_type("cash", { "money": amount })
 	ItemManager.create_world_item_for(dropped_id, position)

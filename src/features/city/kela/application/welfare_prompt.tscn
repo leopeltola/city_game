@@ -1,158 +1,535 @@
 [gd_scene format=3 uid="uid://ctof200ajqq6c"]
 
-[ext_resource type="Script" uid="uid://dgcm76ojvm1l0" path="res://src/features/city/kela/application/welfare_prompt.gd" id="1_1ablb"]
-[ext_resource type="Texture2D" uid="uid://dk2wuyesagyuf" path="res://src/features/city/kela/assets/textures/application_form.jpg" id="1_edhv1"]
-[ext_resource type="FontFile" uid="uid://becdvm01ieft6" path="res://src/features/ui/theme/assets/fonts/inter/Inter_18pt-Medium.ttf" id="3_2wbg6"]
-[ext_resource type="Script" path="res://src/features/ui/sound_button.gd" id="sound_button"]
+[ext_resource type="Script" uid="uid://dgcm76ojvm1l0" path="res://src/features/city/kela/application/welfare_prompt.gd" id="1"]
+[ext_resource type="Theme" uid="uid://cc474s6hx67yx" path="res://src/features/ui/theme/light_theme.tres" id="2"]
+[ext_resource type="Script" uid="uid://b8edcbgd0x1fj" path="res://src/features/ui/sound_button.gd" id="3"]
+[ext_resource type="FontFile" uid="uid://becdvm01ieft6" path="res://src/features/ui/theme/assets/fonts/inter/Inter_18pt-Medium.ttf" id="4"]
+[ext_resource type="FontFile" uid="uid://b3ww025y2m15p" path="res://src/features/ui/theme/assets/fonts/fira_sans/FiraSans-Bold.ttf" id="5"]
+[ext_resource type="Texture2D" uid="uid://dk2wuyesagyuf" path="res://src/features/city/kela/assets/textures/application_form.jpg" id="6"]
+[ext_resource type="Script" path="res://src/features/city/kela/application/welfare_schedule.gd" id="7"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_q1gf2"]
+[ext_resource type="Script" path="res://src/features/city/kela/application/welfare_barcode.gd" id="barcode"]
+
+[sub_resource type="StyleBoxFlat" id="frame"]
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+bg_color = Color(0.914, 0.937, 0.965, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.01, 0.06, 0.12, 0.23)
+shadow_size = 12
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="sheet"]
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 10.0
+bg_color = Color(1, 0.996, 0.98, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.776, 0.808, 0.847, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(0.01, 0.06, 0.12, 0.23)
+shadow_size = 4
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="input"]
+content_margin_left = 11.0
+content_margin_right = 11.0
+bg_color = Color(0.953, 0.965, 0.98, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.667, 0.722, 0.792, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="active"]
+content_margin_left = 11.0
+content_margin_right = 11.0
+bg_color = Color(0.929, 0.961, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.153, 0.451, 0.749, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxEmpty" id="empty"]
+
+[sub_resource type="StyleBoxFlat" id="highlight"]
+bg_color = Color(0.9, 0.94, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+expand_margin_left = 5.0
+
+[sub_resource type="AtlasTexture" id="code"]
+atlas = ExtResource("6")
+region = Rect2(840, 1008, 53, 201)
+
+[sub_resource type="StyleBoxFlat" id="back"]
 bg_color = Color(1, 1, 1, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0, 0, 0, 1)
+border_color = Color(0.749, 0.8, 0.863, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
 
-[sub_resource type="LabelSettings" id="LabelSettings_q1gf2"]
-font = ExtResource("3_2wbg6")
-font_size = 6
-font_color = Color(0, 0, 0, 1)
+[sub_resource type="StyleBoxFlat" id="primary"]
+bg_color = Color(0.133, 0.412, 0.702, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
 
-[node name="WelfarePrompt" type="MarginContainer" unique_id=1707526647]
+[sub_resource type="StyleBoxFlat" id="over"]
+bg_color = Color(0.082, 0.333, 0.576, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[node name="WelfarePrompt" type="Control" unique_id=1707526647]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 0
-script = ExtResource("1_1ablb")
+script = ExtResource("1")
 
-[node name="MarginContainer" type="MarginContainer" parent="." unique_id=131851646]
+[node name="Modal" type="CanvasLayer" parent="." unique_id=7031441]
+layer = 5
+
+[node name="Shade" type="ColorRect" parent="Modal" unique_id=1096763291]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("2")
+color = Color(0.028, 0.065, 0.12, 0.57)
+
+[node name="SafeArea" type="MarginContainer" parent="Modal/Shade"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 82
+
+[node name="Scroll" type="ScrollContainer" parent="Modal/Shade/SafeArea"]
+unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/margin_left = 32
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 32
-theme_override_constants/margin_bottom = 89
+follow_focus = true
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=1724420878]
+[node name="Center" type="CenterContainer" parent="Modal/Shade/SafeArea/Scroll"]
 layout_mode = 2
-size_flags_horizontal = 4
+size_flags_horizontal = 3
+size_flags_vertical = 3
 
-[node name="TextureRect" type="TextureRect" parent="MarginContainer/VBoxContainer" unique_id=1917064093]
-custom_minimum_size = Vector2(300, 0)
+[node name="ShadowPadding" type="MarginContainer" parent="Modal/Shade/SafeArea/Scroll/Center"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
+
+[node name="Window" type="PanelContainer" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding" unique_id=1339061171]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/panel = SubResource("frame")
+
+[node name="Columns" type="BoxContainer" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Paper" type="PanelContainer" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns" unique_id=604205839]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(422, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("sheet")
+
+[node name="Form" type="VBoxContainer" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper"]
+layout_mode = 2
+theme_override_constants/separation = 11
+
+[node name="Introduction" type="VBoxContainer" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Header" type="HBoxContainer" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Introduction"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Kela" type="Label" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Introduction/Header" unique_id=873919403]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.086, 0.141, 0.204, 1)
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 30
+text = "Kela"
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Introduction/Header" unique_id=1537774629]
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.086, 0.141, 0.204, 1)
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 17
+text = "Application for benefits"
+vertical_alignment = 1
+
+[node name="Code" type="Label" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Introduction/Header" unique_id=807984456]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.086, 0.141, 0.204, 1)
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 16
+text = "SV 8"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Line" type="ColorRect" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Introduction" unique_id=1752868824]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(0.204, 0.247, 0.29, 1)
+
+[node name="Notice" type="Label" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Introduction" unique_id=1913135865]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.271, 0.329, 0.4, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 12
+text = "Use this form for new claims and renewals. Fill in a separate form for each benefit. Keep a copy for your records."
+vertical_alignment = 1
+
+[node name="Applicant" type="VBoxContainer" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Heading" type="VBoxContainer" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Applicant"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Section1" type="Label" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Applicant/Heading" unique_id=739044882]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.106, 0.161, 0.22, 1)
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 16
+text = "1.   Applicant details"
+vertical_alignment = 1
+
+[node name="Line1" type="ColorRect" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Applicant/Heading" unique_id=1128855867]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(0.204, 0.247, 0.29, 1)
+
+[node name="NameLineEdit" type="LineEdit" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Applicant" unique_id=433328479]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.08, 0.23, 0.51, 1)
+theme_override_colors/font_placeholder_color = Color(0.32, 0.4, 0.5, 1)
+theme_override_colors/caret_color = Color(0.1, 0.3, 0.6, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("input")
+theme_override_styles/focus = SubResource("active")
+placeholder_text = "Full name"
+
+[node name="Benefits" type="VBoxContainer" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Heading" type="VBoxContainer" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Benefits"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Section2" type="Label" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Benefits/Heading" unique_id=616113742]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.106, 0.161, 0.22, 1)
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 16
+text = "2.   Benefit applied for"
+vertical_alignment = 1
+
+[node name="Line2" type="ColorRect" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Benefits/Heading" unique_id=1796785461]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(0.204, 0.247, 0.29, 1)
+
+[node name="Choices" type="VBoxContainer" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Benefits"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="SocialAssistanceCheckbox" type="CheckBox" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Benefits/Choices" unique_id=1831037534]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+autowrap_mode = 3
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.11, 0.157, 0.216, 1)
+theme_override_colors/font_focus_color = Color(0.082, 0.302, 0.588, 1)
+theme_override_colors/font_pressed_color = Color(0.082, 0.302, 0.588, 1)
+theme_override_colors/font_hover_color = Color(0.082, 0.302, 0.588, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.082, 0.302, 0.588, 1)
+theme_override_constants/h_separation = 10
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+theme_override_styles/hover = SubResource("highlight")
+theme_override_styles/hover_pressed = SubResource("highlight")
+theme_override_styles/focus = SubResource("highlight")
+theme_override_colors/checkbox_checked_color = Color(0.133, 0.337, 0.541, 1)
+theme_override_colors/checkbox_unchecked_color = Color(0.208, 0.286, 0.388, 1)
+text = "Social assistance"
+
+[node name="UnemploymentCheckbox" type="CheckBox" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Benefits/Choices" unique_id=602663663]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+autowrap_mode = 3
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.11, 0.157, 0.216, 1)
+theme_override_colors/font_focus_color = Color(0.082, 0.302, 0.588, 1)
+theme_override_colors/font_pressed_color = Color(0.082, 0.302, 0.588, 1)
+theme_override_colors/font_hover_color = Color(0.082, 0.302, 0.588, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.082, 0.302, 0.588, 1)
+theme_override_constants/h_separation = 10
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+theme_override_styles/hover = SubResource("highlight")
+theme_override_styles/hover_pressed = SubResource("highlight")
+theme_override_styles/focus = SubResource("highlight")
+theme_override_colors/checkbox_checked_color = Color(0.133, 0.337, 0.541, 1)
+theme_override_colors/checkbox_unchecked_color = Color(0.208, 0.286, 0.388, 1)
+text = "Unemployment benefit"
+
+[node name="DisabilityCheckbox" type="CheckBox" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Benefits/Choices" unique_id=1347962657]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+autowrap_mode = 3
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.11, 0.157, 0.216, 1)
+theme_override_colors/font_focus_color = Color(0.082, 0.302, 0.588, 1)
+theme_override_colors/font_pressed_color = Color(0.082, 0.302, 0.588, 1)
+theme_override_colors/font_hover_color = Color(0.082, 0.302, 0.588, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.082, 0.302, 0.588, 1)
+theme_override_constants/h_separation = 10
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+theme_override_styles/hover = SubResource("highlight")
+theme_override_styles/hover_pressed = SubResource("highlight")
+theme_override_styles/focus = SubResource("highlight")
+theme_override_colors/checkbox_checked_color = Color(0.133, 0.337, 0.541, 1)
+theme_override_colors/checkbox_unchecked_color = Color(0.208, 0.286, 0.388, 1)
+text = "Disability allowance"
+
+[node name="Declaration" type="VBoxContainer" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Heading" type="VBoxContainer" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Declaration"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Section3" type="Label" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Declaration/Heading" unique_id=495928357]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.106, 0.161, 0.22, 1)
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 16
+text = "3.   Declaration"
+vertical_alignment = 1
+
+[node name="Line3" type="ColorRect" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Declaration/Heading" unique_id=685622828]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(0.204, 0.247, 0.29, 1)
+
+[node name="TermsCheckbox" type="CheckBox" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Declaration" unique_id=1318247629]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+autowrap_mode = 3
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.11, 0.157, 0.216, 1)
+theme_override_colors/font_focus_color = Color(0.082, 0.302, 0.588, 1)
+theme_override_colors/font_pressed_color = Color(0.082, 0.302, 0.588, 1)
+theme_override_colors/font_hover_color = Color(0.082, 0.302, 0.588, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.082, 0.302, 0.588, 1)
+theme_override_constants/h_separation = 10
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+theme_override_styles/hover = SubResource("highlight")
+theme_override_styles/hover_pressed = SubResource("highlight")
+theme_override_styles/focus = SubResource("highlight")
+theme_override_colors/checkbox_checked_color = Color(0.133, 0.337, 0.541, 1)
+theme_override_colors/checkbox_unchecked_color = Color(0.208, 0.286, 0.388, 1)
+text = "I declare that I fulfill the eligibility requirements"
+
+[node name="Terms" type="Label" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Declaration" unique_id=258403948]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.271, 0.329, 0.4, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 12
+text = "To be eligible, assets (comprising of cash and bank deposits) must. Their combined value must be less than five hundred euros."
+vertical_alignment = 1
+
+[node name="Footer" type="VBoxContainer" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form"]
 layout_mode = 2
 size_flags_vertical = 3
-texture = ExtResource("1_edhv1")
-expand_mode = 3
-stretch_mode = 5
+theme_override_constants/separation = 4
+alignment = 2
 
-[node name="NameLineEdit" type="LineEdit" parent="MarginContainer/VBoxContainer/TextureRect" unique_id=1983115695]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 34.0
-offset_top = 242.0
-offset_right = 206.0
-offset_bottom = 260.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/font_selected_color = Color(0, 0, 0, 1)
-theme_override_colors/caret_color = Color(0, 0, 0, 1)
-theme_override_fonts/font = ExtResource("3_2wbg6")
-theme_override_font_sizes/font_size = 8
-theme_override_styles/normal = SubResource("StyleBoxFlat_q1gf2")
-theme_override_styles/focus = SubResource("StyleBoxFlat_q1gf2")
-
-[node name="UnemploymentCheckbox" type="CheckBox" parent="MarginContainer/VBoxContainer/TextureRect" unique_id=1237759648]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 32.0
-offset_top = 333.0
-offset_right = 144.0
-offset_bottom = 357.0
-scale = Vector2(0.725, 0.725)
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
-theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
-theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.014321542, 0.014321542, 0.014321542, 1)
-theme_override_fonts/font = ExtResource("3_2wbg6")
-theme_override_font_sizes/font_size = 8
-text = "Unemployment Benefit"
-
-[node name="DisabilityCheckbox" type="CheckBox" parent="MarginContainer/VBoxContainer/TextureRect" unique_id=1697520271]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 32.0
-offset_top = 352.0
-offset_right = 144.0
-offset_bottom = 376.0
-scale = Vector2(0.725, 0.725)
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
-theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
-theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.014321542, 0.014321542, 0.014321542, 1)
-theme_override_fonts/font = ExtResource("3_2wbg6")
-theme_override_font_sizes/font_size = 8
-text = "Disability Allowance"
-
-[node name="SocialAssistanceCheckbox" type="CheckBox" parent="MarginContainer/VBoxContainer/TextureRect" unique_id=1131576663]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 32.0
-offset_top = 315.0
-offset_right = 123.0
-offset_bottom = 339.0
-scale = Vector2(0.725, 0.725)
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
-theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
-theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.014321542, 0.014321542, 0.014321542, 1)
-theme_override_fonts/font = ExtResource("3_2wbg6")
-theme_override_font_sizes/font_size = 8
-text = "Social Assistance"
-
-[node name="TermsCheckbox" type="CheckBox" parent="MarginContainer/VBoxContainer/TextureRect" unique_id=1963205012]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 29.0
-offset_top = 399.0
-offset_right = 53.0
-offset_bottom = 423.0
-scale = Vector2(0.66, 0.66)
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
-theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
-theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
-theme_override_colors/font_hover_pressed_color = Color(0.014321542, 0.014321542, 0.014321542, 1)
-theme_override_fonts/font = ExtResource("3_2wbg6")
-theme_override_font_sizes/font_size = 8
-
-[node name="Label" type="Label" parent="MarginContainer/VBoxContainer/TextureRect" unique_id=271748729]
-layout_mode = 0
-offset_left = 36.0
-offset_top = 234.0
-offset_right = 93.0
-offset_bottom = 242.0
-text = "Applicant Full Name"
-label_settings = SubResource("LabelSettings_q1gf2")
-
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=211749723]
+[node name="Bottom" type="ColorRect" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Footer" unique_id=351836489]
+custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
-alignment = 1
+color = Color(0.204, 0.247, 0.29, 1)
 
-[node name="CancelButton" type="Button" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=721327737]
-script = ExtResource("sound_button")
-unique_name_in_owner = true
-modulate = Color(1, 0.47000003, 0.47000003, 1)
+[node name="Reference" type="HBoxContainer" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Footer"]
 layout_mode = 2
-size_flags_horizontal = 4
+theme_override_constants/separation = 10
+
+[node name="Copy" type="Label" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Footer/Reference" unique_id=1714381073]
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.318, 0.38, 0.447, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 12
+text = "SV 8    /    Applicant copy"
+vertical_alignment = 1
+
+[node name="Barcode" type="Control" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Paper/Form/Footer/Reference" unique_id=747467907]
+custom_minimum_size = Vector2(101, 26)
+layout_mode = 2
+size_flags_vertical = 4
+script = ExtResource("barcode")
+texture = SubResource("code")
+
+[node name="Sidebar" type="MarginContainer" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 16
+
+[node name="Summary" type="VBoxContainer" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Sidebar"]
+custom_minimum_size = Vector2(264, 0)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Caption" type="Label" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Sidebar/Summary" unique_id=966173748]
+layout_mode = 2
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.212, 0.302, 0.396, 1)
+theme_override_font_sizes/font_size = 20
+text = "Benefit accumulation"
+vertical_alignment = 1
+
+[node name="Schedule" type="Control" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Sidebar/Summary" unique_id=2003816214]
+layout_mode = 2
+size_flags_vertical = 3
+unique_name_in_owner = true
+mouse_filter = 2
+script = ExtResource("7")
+
+[node name="Divider" type="ColorRect" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Sidebar/Summary" unique_id=1338954641]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(0.73, 0.8, 0.85, 1)
+
+[node name="Payout" type="VBoxContainer" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Sidebar/Summary"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="CurrentPayout" type="Label" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Sidebar/Summary/Payout" unique_id=1921390728]
+layout_mode = 2
+autowrap_mode = 3
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.075, 0.388, 0.267, 1)
+theme_override_font_sizes/font_size = 21
+vertical_alignment = 1
+
+[node name="NextPayout" type="Label" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Sidebar/Summary/Payout" unique_id=1066482366]
+layout_mode = 2
+autowrap_mode = 3
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.26, 0.34, 0.42, 1)
+theme_override_font_sizes/font_size = 16
+vertical_alignment = 1
+
+[node name="Actions" type="HBoxContainer" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Sidebar/Summary"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="CancelButton" type="Button" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Sidebar/Summary/Actions" unique_id=1937484581]
+custom_minimum_size = Vector2(84, 48)
+layout_mode = 2
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.188, 0.282, 0.369, 1)
+theme_override_colors/font_focus_color = Color(0.188, 0.282, 0.369, 1)
+theme_override_colors/font_pressed_color = Color(0.188, 0.282, 0.369, 1)
+theme_override_colors/font_hover_color = Color(0.188, 0.282, 0.369, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("back")
+theme_override_styles/pressed = SubResource("input")
+theme_override_styles/hover = SubResource("input")
 text = "Cancel"
+script = ExtResource("3")
 
-[node name="SendButton" type="Button" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=234662832]
-script = ExtResource("sound_button")
-unique_name_in_owner = true
-modulate = Color(0.728, 1, 0.65999997, 1)
+[node name="SendButton" type="Button" parent="Modal/Shade/SafeArea/Scroll/Center/ShadowPadding/Window/Columns/Sidebar/Summary/Actions" unique_id=207197397]
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-size_flags_horizontal = 4
-text = "Send Application"
+size_flags_horizontal = 3
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("primary")
+theme_override_styles/pressed = SubResource("over")
+theme_override_styles/hover = SubResource("over")
+text = "Send application"
+script = ExtResource("3")

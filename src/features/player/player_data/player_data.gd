@@ -16,6 +16,7 @@ const BANKERS := &"bankers"
 
 @export var faction_trust: Dictionary = {}
 var skin_color := Color.WHITE
+var welfare := preload("res://src/features/city/kela/application/welfare_state.gd").new()
 
 
 func trust(faction: StringName) -> int:

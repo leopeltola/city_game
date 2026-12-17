@@ -1,8 +1,8 @@
-extends MarginContainer
+extends Control
 
 signal _resolved(result: Result)
 
-## Duration of the pop-in played when the form appears.
+## Duration of the fade when the form appears.
 const INTRO_TIME := 0.15
 
 @onready var name_edit: LineEdit = %NameLineEdit
@@ -34,14 +34,32 @@ class Result:
 		return "WelfareResult pname: %s, benefits: %s, terms accepted: %s, cancelled: %s" % [player_name, chosen_benefits, terms_accepted, cancelled]
 
 
+@onready var _window: PanelContainer = %Window
+var _intro: Tween
+var _next_refresh := 0
+
+
 func _ready() -> void:
+	$Modal.visible = is_visible_in_tree()
+	%Scroll.resized.connect(_update_columns)
+	%Paper.minimum_size_changed.connect(_update_columns)
+	%Sidebar.minimum_size_changed.connect(_update_columns)
+	_update_columns()
 	cancel_button.pressed.connect(_cancel)
 	send_button.pressed.connect(_send)
-	visibility_changed.connect(
-		func():
-			if not visible:
-				_cancel()
-	)
+	for checkbox in [social_assistance_check, unemployment_check, disability_check, terms_check]:
+		checkbox.pressed.connect(_tick)
+	visibility_changed.connect(_sync_visibility)
+
+
+func _tick() -> void:
+	Audio.play_sfx(SoundButton.DEFAULT_CLICK_SFX, -16.0)
+
+
+func _sync_visibility() -> void:
+	$Modal.visible = is_visible_in_tree()
+	if not visible:
+		_cancel()
 
 
 func _input(event: InputEvent) -> void:
@@ -65,6 +83,10 @@ func prompt() -> Result:
 	terms_check.button_pressed = false
 
 	show()
+	%Scroll.scroll_vertical = 0
+	%Scroll.scroll_horizontal = 0
+	_update_estimate()
+	name_edit.grab_focus()
 	_play_intro()
 	var _prev_mouse_mode := Input.mouse_mode
 	if _prev_mouse_mode != Input.MOUSE_MODE_VISIBLE:
@@ -77,13 +99,52 @@ func prompt() -> Result:
 	return result
 
 
-## Pops the form in from the screen center instead of snapping on.
+func _process(_delta: float) -> void:
+	if visible and Time.get_ticks_msec() >= _next_refresh:
+		_update_estimate()
+
+
+func _update_estimate() -> void:
+	var now := Time.get_ticks_msec()
+	_next_refresh = now + 250
+	var pd: PlayerData = PlayerManager.get_local_player_or_null()
+	if not pd:
+		return
+	var state := pd.welfare
+	var progress := state.progress(now)
+	%Schedule.progress = progress
+	var amount := state.amount(now)
+	var remaining := state.seconds_to_next_step(now)
+	if amount == 0:
+		%CurrentPayout.text = "Eligible in %d:%02d" % [floori(remaining / 60.0), remaining % 60]
+		%NextPayout.text = "Starting amount   %s" % MoneyManager.euros(state.RATES[1])
+		return
+	%CurrentPayout.text = "Current payout   %s" % MoneyManager.euros(amount)
+	var next := floori(progress) + 1
+	if next >= state.RATES.size():
+		%NextPayout.text = "Maximum payout reached"
+		return
+	%NextPayout.text = "Increases to %s in %d:%02d" % [
+		MoneyManager.euros(state.RATES[next]), floori(remaining / 60.0), remaining % 60
+	]
+
+
+func _update_columns() -> void:
+	# Measure the horizontal layout even while the two panels are stacked.
+	var required: float = %Paper.get_combined_minimum_size().x + %Sidebar.get_combined_minimum_size().x
+	required += %Columns.get_theme_constant("separation")
+	required += _window.get_theme_stylebox("panel").get_minimum_size().x
+	required += %ShadowPadding.get_theme_constant("margin_left")
+	required += %ShadowPadding.get_theme_constant("margin_right")
+	%Columns.vertical = %Scroll.size.x < required
+
+
 func _play_intro() -> void:
-	pivot_offset = size * 0.5
-	scale = Vector2(0.9, 0.9)
-	var tween := create_tween().set_parallel(true)
-	tween.tween_property(self, "scale", Vector2.ONE, INTRO_TIME) \
-			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if _intro:
+		_intro.kill()
+	$Modal/Shade.modulate.a = 0.0
+	_intro = create_tween()
+	_intro.tween_property($Modal/Shade, "modulate:a", 1.0, INTRO_TIME)
 
 
 func _send() -> void:
