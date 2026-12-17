@@ -9,22 +9,22 @@ const STEP_ANGLE: float = TAU / SYMBOL_COUNT
 const COMBO_PAIRS: Dictionary[int, float] = {
 	0: 0.0,
 	1: 0.0,
-	2: 0.5,
-	3: 1.0,
-	4: 1.0,
-	5: 1.5,
-	6: 2.5,
+	2: 0.25,
+	3: 0.5,
+	4: 0.5,
+	5: 0.75,
+	6: 2.0,
 }
 
 ## Multipliers mapped per symbol index for 3-of-a-kind combinations.
 const COMBO_TRIPLES: Dictionary[int, float] = {
-	0: 3.0,
-	1: 3.0,
-	2: 4.0,
-	3: 6.0,
-	4: 10.0,
-	5: 15.0,
-	6: 60.0,
+	0: 1.5,
+	1: 1.5,
+	2: 2.0,
+	3: 3.0,
+	4: 5.0,
+	5: 8.0,
+	6: 30.0,
 }
 
 @export var sfx_win: AudioStream
